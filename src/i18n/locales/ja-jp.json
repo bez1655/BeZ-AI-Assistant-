@@ -598,6 +598,7 @@
         },
         "app_logs": "アプリログ",
         "backup": "データバックアップ",
+        "backup_privacy": "API キー、認証情報、MCP 接続は含まれません。",
         "basic_title": "基本データ設定",
         "clear_cache": {
           "button": "キャッシュをクリアする ({{cacheSize}})",

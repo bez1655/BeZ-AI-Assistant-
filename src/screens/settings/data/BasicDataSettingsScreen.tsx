@@ -85,12 +85,12 @@ export default function BasicDataSettingsScreen() {
     try {
       setIsBackup(true)
       const backupUri = await backup()
-      setIsBackup(false)
-
       const fileName = backupUri.split('/').pop() || `cherry-studio.${Date.now()}.zip`
       await saveFileToFolder(backupUri, fileName, 'application/zip')
     } catch (error) {
       logger.error('handleBackup', error as Error)
+    } finally {
+      setIsBackup(false)
     }
   }
 
@@ -226,6 +226,8 @@ export default function BasicDataSettingsScreen() {
       items: [
         {
           title: t('settings.data.backup'),
+          subtitle: t('settings.data.backup_privacy'),
+          disabled: isBackup,
           icon: <Save size={24} />,
           onPress: handleBackup
         },

@@ -598,6 +598,7 @@
         },
         "app_logs": "App Logs",
         "backup": "Data Backup",
+        "backup_privacy": "API keys, access credentials, and MCP connections are not included.",
         "basic_title": "Basic Data Settings",
         "clear_cache": {
           "button": "Clear Cache ({{cacheSize}})",

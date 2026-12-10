@@ -598,6 +598,7 @@
         },
         "app_logs": "App Logs",
         "backup": "資料備份",
+        "backup_privacy": "不包含 API 金鑰、存取憑證和 MCP 連線。",
         "basic_title": "基礎資料設定",
         "clear_cache": {
           "button": "清除快取 ({{cacheSize}})",

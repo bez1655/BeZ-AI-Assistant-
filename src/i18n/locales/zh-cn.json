@@ -598,6 +598,7 @@
         },
         "app_logs": "应用日志",
         "backup": "数据备份",
+        "backup_privacy": "不包含 API 密钥、访问凭据和 MCP 连接。",
         "basic_title": "基础数据设置",
         "clear_cache": {
           "button": "清除缓存 ({{cacheSize}})",

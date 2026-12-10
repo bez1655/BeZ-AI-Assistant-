@@ -9,6 +9,7 @@ import {
 } from '@database'
 import type { Dispatch } from '@reduxjs/toolkit'
 import dayjs from 'dayjs'
+import { randomUUID } from 'expo-crypto'
 import { Directory, File, Paths } from 'expo-file-system'
 import { unzip, zip } from 'react-native-zip-archive'
 
@@ -26,6 +27,7 @@ import type {
 } from '@/types/databackup'
 import type { FileMetadata } from '@/types/file'
 import type { Message } from '@/types/message'
+import { exportAssistantConfig, exportProviderConfig, exportSearchConfig } from '@/utils/backupConnections'
 
 import { resetAppInitializationState, runAppDataMigrations } from './AppInitializationService'
 import { assistantService } from './AssistantService'
@@ -411,14 +413,13 @@ function transformBackupData(data: string): {
 
 async function getAllData(): Promise<string> {
   try {
-    const [providers, webSearchProviders, assistants, topics, messages, messageBlocks, mcpServers] = await Promise.all([
+    const [providers, webSearchProviders, assistants, topics, messages, messageBlocks] = await Promise.all([
       providerDatabase.getAllProviders(),
       websearchProviderDatabase.getAllWebSearchProviders(),
       assistantService.getExternalAssistants(),
       topicService.getTopics(),
       messageDatabase.getAllMessages(),
-      messageBlockDatabase.getAllBlocks(),
-      mcpDatabase.getMcps()
+      messageBlockDatabase.getAllBlocks()
     ])
 
     // Get preferences for backup
@@ -454,7 +455,7 @@ async function getAllData(): Promise<string> {
 
     const defaultAssistantPayload: Assistant = defaultAssistant
       ? {
-          ...defaultAssistant,
+          ...exportAssistantConfig(defaultAssistant),
           topics: topicsByAssistantId[defaultAssistant.id] ?? defaultAssistant.topics ?? []
         }
       : {
@@ -466,7 +467,7 @@ async function getAllData(): Promise<string> {
         }
 
     const assistantsWithTopics = assistants.map(assistant => ({
-      ...assistant,
+      ...exportAssistantConfig(assistant),
       topics: topicsByAssistantId[assistant.id] ?? assistant.topics ?? []
     }))
 
@@ -476,7 +477,7 @@ async function getAllData(): Promise<string> {
     }
 
     const llmPayload = {
-      providers
+      providers: providers.map(exportProviderConfig)
     }
 
     const websearchPayload = {
@@ -484,23 +485,20 @@ async function getAllData(): Promise<string> {
       maxResults,
       overrideSearchService,
       contentLimit,
-      providers: webSearchProviders
+      providers: webSearchProviders.map(exportSearchConfig)
     }
 
     const settingsPayload = {
       userName
     }
 
-    const mcpPayload = {
-      servers: mcpServers
-    }
-
+    // MCP connection URLs, headers, arguments and env can all contain secrets.
+    // Omit the optional section on export; older archives remain importable.
     const persistDataString = JSON.stringify({
       assistants: JSON.stringify(assistantsPayload),
       llm: JSON.stringify(llmPayload),
       websearch: JSON.stringify(websearchPayload),
-      settings: JSON.stringify(settingsPayload),
-      mcp: JSON.stringify(mcpPayload)
+      settings: JSON.stringify(settingsPayload)
     })
 
     const localStorage: Record<string, string> = {
@@ -554,24 +552,17 @@ async function zipBackupData(backupData: string) {
     DEFAULT_BACKUP_STORAGE.create({ intermediates: true, idempotent: true })
   }
 
-  const tempDirectory = new Directory(DEFAULT_BACKUP_STORAGE, `tmp-${Date.now()}`)
+  const backupId = randomUUID()
+  const tempDirectory = new Directory(DEFAULT_BACKUP_STORAGE, `tmp-${backupId}`)
   tempDirectory.create({ intermediates: true })
 
   try {
     const dataFile = new File(tempDirectory, 'data.json')
 
-    if (dataFile.exists) {
-      dataFile.delete()
-    }
-
     dataFile.write(backupData)
 
-    const filename = `cherry-studio.${dayjs().format('YYYYMMDDHHmm')}.zip`
+    const filename = `cherry-studio.${dayjs().format('YYYYMMDDHHmmss')}-${backupId}.zip`
     const zipFile = new File(DEFAULT_BACKUP_STORAGE, filename)
-
-    if (zipFile.exists) {
-      zipFile.delete()
-    }
 
     await zip([dataFile.uri], zipFile.uri)
 
