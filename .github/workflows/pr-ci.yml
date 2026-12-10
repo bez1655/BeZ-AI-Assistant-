@@ -50,6 +50,10 @@ jobs:
         id: workspace
         run: pnpm -r run build
 
+      - name: Audit critical runtime dependencies
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
+        run: pnpm audit --prod --audit-level critical
+
       - name: Lint Check
         if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm exec eslint .
