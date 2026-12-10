@@ -27,7 +27,7 @@ const AssistantItemCard = ({ assistant, onAssistantPress }: AssistantItemCardPro
       <Pressable
         onPress={handlePress}
         accessibilityRole="button"
-        className="bg-card border-border active:bg-primary/10 h-[230px] overflow-hidden rounded-2xl border"
+        className="bg-card border-border h-[230px] overflow-hidden rounded-2xl border active:bg-primary/10"
         style={{ height: 230 }}>
         <YStack className="flex-1 items-center gap-2 rounded-2xl px-3.5 py-4">
           <EmojiAvatar emoji={assistant.emoji} size={64} borderWidth={2} borderColor={isDark ? '#6366F1' : '#C7D2FE'} />
@@ -35,7 +35,10 @@ const AssistantItemCard = ({ assistant, onAssistantPress }: AssistantItemCardPro
             {assistant.name}
           </Text>
           <YStack className="flex-1 items-center justify-between">
-            <Text className="text-foreground-secondary text-center text-xs leading-4" numberOfLines={3} ellipsizeMode="tail">
+            <Text
+              className="text-foreground-secondary text-center text-xs leading-4"
+              numberOfLines={3}
+              ellipsizeMode="tail">
               {assistant.description}
             </Text>
             <XStack className="h-[18px] flex-wrap justify-center gap-2.5 overflow-hidden">

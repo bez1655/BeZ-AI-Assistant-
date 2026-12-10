@@ -32,7 +32,15 @@ export default function AssistantMarketScreen() {
     filteredItems: filteredAssistants
   } = useSearch(
     builtInAssistants,
-    useCallback((assistant: Assistant) => [assistant.name || '', assistant.id || '', assistant.description || '', ...(assistant.group || [])], [])
+    useCallback(
+      (assistant: Assistant) => [
+        assistant.name || '',
+        assistant.id || '',
+        assistant.description || '',
+        ...(assistant.group || [])
+      ],
+      []
+    )
   )
 
   const showSkeleton = useSkeletonLoading(isLoading)

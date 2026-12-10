@@ -97,7 +97,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
             </YStack>
           </XStack>
           <PressableRow
-            className="flex-row items-center justify-between bg-card min-h-12 rounded-xl px-3 py-3"
+            className="bg-card min-h-12 flex-row items-center justify-between rounded-xl px-3 py-3"
             onPress={handleNavigateAssistantMarketScreen}>
             <XStack className="flex-1 items-center gap-3">
               <View className="bg-primary/15 rounded-xl p-2">
@@ -109,7 +109,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
           </PressableRow>
 
           <PressableRow
-            className="flex-row items-center justify-between bg-card min-h-12 rounded-xl px-3 py-3"
+            className="bg-card min-h-12 flex-row items-center justify-between rounded-xl px-3 py-3"
             onPress={handleNavigateMcpScreen}>
             <XStack className="flex-1 items-center gap-3">
               <View className="bg-primary/15 rounded-xl p-2">
@@ -143,9 +143,15 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
             className="h-12 w-12 rounded-full"
             source={avatar ? { uri: avatar } : require('@/assets/images/favicon.png')}
           />
-          <Text className="flex-1 text-base" numberOfLines={2}>{userName || t('common.cherry_studio')}</Text>
+          <Text className="flex-1 text-base" numberOfLines={2}>
+            {userName || t('common.cherry_studio')}
+          </Text>
         </PressableRow>
-        <IconButton icon={<BrandIcon name="settings" fallback={<Settings size={24} />} />} onPress={handleNavigateSettingsScreen} style={{ paddingRight: 16 }} />
+        <IconButton
+          icon={<BrandIcon name="settings" fallback={<Settings size={24} />} />}
+          onPress={handleNavigateSettingsScreen}
+          style={{ paddingRight: 16 }}
+        />
       </XStack>
     </View>
   )
