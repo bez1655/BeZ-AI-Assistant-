@@ -129,7 +129,7 @@
       "cancel": "Cancel",
       "check": "Check",
       "cherry_studio": "BeZ AI Assistant",
-      "cherry_studio_description": "A Powerful AI assistant for producer",
+      "cherry_studio_description": "Your personal AI assistant for work and creativity",
       "clear_all": "Clear All",
       "close": "Close",
       "confirm": "Confirm",
@@ -173,7 +173,7 @@
       "see_all": "See All",
       "select_all": "Select All",
       "source": "Source",
-      "start": "Get Started with BeZ AI Assistant 🎉",
+      "start": "Get started",
       "stop": "Stop",
       "this_week": "This Week",
       "today": "Today",
@@ -185,7 +185,7 @@
       "websearch": "Web Search",
       "welcome": {
         "message1": "Welcome to BeZ AI Assistant 🎉",
-        "message2": "Start creating and enjoying"
+        "message2": "Your personal AI assistant"
       },
       "yesterday": "Yesterday"
     },
@@ -567,7 +567,7 @@
         "title": "About Us",
         "website": {
           "button": "Website",
-          "title": "Official Website"
+          "title": "Project page"
         }
       },
       "assistant": {

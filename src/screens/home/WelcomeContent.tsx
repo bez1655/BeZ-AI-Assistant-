@@ -10,7 +10,7 @@ const WelcomeContent = () => {
 
   return (
     <Pressable className="h-full w-full flex-1 items-center justify-center" onPress={() => Keyboard.dismiss()}>
-      <YStack className="items-center justify-center">
+      <YStack className="items-center justify-center px-6">
         <FastSquircleView
           style={{
             width: 144,
@@ -21,7 +21,7 @@ const WelcomeContent = () => {
           cornerSmoothing={0.6}>
           <Image className="h-full w-full" source={require('@/assets/images/favicon.png')} />
         </FastSquircleView>
-        <Text className="mt-5 text-xl font-bold">{t('chat.title')}</Text>
+        <Text className="mt-5 text-center text-xl font-bold">{t('chat.title')}</Text>
       </YStack>
     </Pressable>
   )

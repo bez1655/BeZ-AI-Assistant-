@@ -1,9 +1,9 @@
 import { assistantDatabase, mcpDatabase, providerDatabase, topicDatabase, websearchProviderDatabase } from '@database'
 import { db } from '@db'
 import { seedDatabase } from '@db/seeding'
-import * as Localization from 'expo-localization'
 
 import { getSystemAssistants } from '@/config/assistants'
+import { resolveLanguage } from '@/config/languages'
 import { initBuiltinMcp } from '@/config/mcp'
 import { SYSTEM_PROVIDERS, SYSTEM_PROVIDERS_CONFIG } from '@/config/providers'
 import { getWebSearchProviders } from '@/config/websearchProviders'
@@ -35,6 +35,7 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
 
       // Use direct database access for initial seeding (performance)
       // AssistantService cache will be built naturally as the app is used
+      storage.set('language', resolveLanguage(storage.getString('language')))
       const systemAssistants = getSystemAssistants()
       await assistantDatabase.upsertAssistants(systemAssistants)
 
@@ -42,11 +43,6 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
 
       const websearchProviders = getWebSearchProviders()
       await websearchProviderDatabase.upsertWebSearchProviders(websearchProviders)
-
-      const locales = Localization.getLocales()
-      if (locales.length > 0) {
-        storage.set('language', locales[0]?.languageTag)
-      }
 
       const builtinMcp = initBuiltinMcp()
       await mcpDatabase.upsertMcps(builtinMcp)

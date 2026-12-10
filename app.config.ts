@@ -4,19 +4,25 @@ import packageJson from './package.json'
 
 // Read version from environment variable (set during build) or fallback to package.json
 const appVersion = packageJson.version
+const projectId = process.env.BEZ_EAS_PROJECT_ID?.trim()
+const owner = process.env.BEZ_EAS_OWNER?.trim()
+
+if (projectId === '80096eaf-3ad0-4b87-a466-15f04da1bacc') {
+  throw new Error('The upstream EAS project is not allowed for BeZ builds.')
+}
 
 export default {
   expo: {
     name: 'BeZ AI Assistant',
-    slug: 'cherry-studio',
+    slug: 'bez-ai-assistant',
+    ...(owner ? { owner } : {}),
     version: appVersion,
     // orientation: 'portrait', 锁定竖屏
     orientation: 'default',
     icon: './src/assets/images/favicon.png',
-    scheme: 'cherry-studio',
+    scheme: 'bez-ai',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
-    entryPoint: './src/app.js',
     updates: {
       // Enable OTA only after linking an independent BeZ EAS project.
       enabled: false
@@ -26,7 +32,7 @@ export default {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.cherry-ai.cherry-studio-app',
+      bundleIdentifier: 'com.bez.ai.assistant',
       userInterfaceStyle: 'automatic',
       infoPlist: {
         LSApplicationQueriesSchemes: ['shortcuts'],
@@ -42,7 +48,7 @@ export default {
         backgroundColor: '#6366F1'
       },
       edgeToEdgeEnabled: true,
-      package: 'com.cherry_ai.cherry_studio_app',
+      package: 'com.bez.ai.assistant',
       userInterfaceStyle: 'automatic',
       predictiveBackGestureEnabled: false,
       permissions: ['android.permission.ACCESS_WIFI_STATE', 'android.permission.CHANGE_WIFI_MULTICAST_STATE']
@@ -177,9 +183,7 @@ export default {
       tsconfigPaths: true
     },
     extra: {
-      eas: {
-        projectId: '80096eaf-3ad0-4b87-a466-15f04da1bacc'
-      },
+      ...(projectId ? { eas: { projectId } } : {}),
       appVersion
     }
   }

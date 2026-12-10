@@ -39,7 +39,7 @@ export default function AboutScreen() {
         title={t('settings.about.header')}
         rightButton={{
           icon: <Github size={24} />,
-          onPress: async () => await openLink('https://github.com/CherryHQ/cherry-studio-app')
+          onPress: async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-')
         }}
       />
       <Container>
@@ -71,21 +71,21 @@ export default function AboutScreen() {
 
           <Group>
             <PressableRow
-              onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio-app/releases/')}>
+              onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/releases/')}>
               <XStack className="items-center gap-2.5">
                 <Rss size={20} />
                 <Text>{t('settings.about.releases.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://www.cherry-ai.com/')}>
+            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-')}>
               <XStack className="items-center gap-3">
                 <Globe size={20} />
                 <Text>{t('settings.about.website.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio-app/issues/')}>
+            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/issues/')}>
               <XStack className="items-center gap-3">
                 <Github size={20} />
                 <Text>{t('settings.about.feedback.title')}</Text>
@@ -93,14 +93,14 @@ export default function AboutScreen() {
               <ArrowUpRight size={16} />
             </PressableRow>
             <PressableRow
-              onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio/blob/main/LICENSE/')}>
+              onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/blob/main/LICENSE')}>
               <XStack className="items-center gap-3">
                 <Copyright size={20} />
                 <Text>{t('settings.about.license.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://docs.cherry-ai.com/contact-us/questions/')}>
+            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/issues/new')}>
               <XStack className="items-center gap-3">
                 <Mail size={20} />
                 <Text>{t('settings.about.contact.title')}</Text>
