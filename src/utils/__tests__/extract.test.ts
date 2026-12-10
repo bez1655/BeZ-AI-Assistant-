@@ -2,6 +2,23 @@ import { extractInfoFromXML } from '../extract'
 
 describe('extract utils', () => {
   describe('extractInfoFromXML', () => {
+    it('keeps numeric-looking queries as strings and accepts ordinary XML escapes', () => {
+      const result = extractInfoFromXML(
+        '<websearch><question>2026</question><question>A &amp; B</question></websearch>'
+      )
+      expect(result.websearch?.question).toEqual(['2026', 'A & B'])
+    })
+
+    it('rejects intent responses beyond the format budget', () => {
+      expect(() => extractInfoFromXML(' '.repeat(65_537))).toThrow('Unsupported intent-analysis response')
+    })
+
+    it('does not accept a document type declaration in the internal response format', () => {
+      expect(() => extractInfoFromXML('<!DOCTYPE websearch><websearch/>')).toThrow(
+        'Unsupported intent-analysis response'
+      )
+    })
+
     it('should extract websearch information with questions', () => {
       const xml = `<websearch><question>What is AI?</question><question>What is ML?</question></websearch>`
       const result = extractInfoFromXML(xml)
