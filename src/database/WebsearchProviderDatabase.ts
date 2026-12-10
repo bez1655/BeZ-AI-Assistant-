@@ -8,8 +8,11 @@ import {
 
 import type { WebSearchProvider } from '@/types/websearch'
 
-export async function upsertWebSearchProviders(providers: WebSearchProvider[]) {
-  return _upsertWebSearchProviders(providers)
+export async function upsertWebSearchProviders(
+  providers: WebSearchProvider[],
+  options?: { preserveExisting?: boolean }
+) {
+  return _upsertWebSearchProviders(providers, options)
 }
 
 export async function getAllWebSearchProviders() {

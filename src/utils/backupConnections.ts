@@ -52,3 +52,17 @@ export function exportSearchConfig(provider: WebSearchProvider): WebSearchProvid
 export function exportAssistantConfig(assistant: Assistant): Assistant {
   return { ...assistant, mcpServers: undefined }
 }
+
+/** When merging portable data, never overwrite a configured connection. */
+export function addMissingConnectionConfigs<T extends { id: string }>(
+  existing: readonly T[],
+  incoming: readonly T[],
+  toPortable: (connection: T) => T
+): T[] {
+  const seen = new Set(existing.map(({ id }) => id))
+  return incoming.flatMap(item => {
+    if (seen.has(item.id)) return []
+    seen.add(item.id)
+    return [toPortable(item)]
+  })
+}

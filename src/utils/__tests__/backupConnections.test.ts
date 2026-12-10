@@ -1,7 +1,12 @@
 import type { Assistant, Provider } from '@/types/assistant'
 import type { WebSearchProvider } from '@/types/websearch'
 
-import { exportAssistantConfig, exportProviderConfig, exportSearchConfig } from '../backupConnections'
+import {
+  addMissingConnectionConfigs,
+  exportAssistantConfig,
+  exportProviderConfig,
+  exportSearchConfig
+} from '../backupConnections'
 
 const llm: Provider = {
   id: 'custom-ai',
@@ -72,5 +77,17 @@ describe('connection settings in backup exports', () => {
     expect(exported.prompt).toBe(assistant.prompt)
     expect(JSON.stringify(exported)).not.toContain('fixture-mcp-key')
     expect(assistant.mcpServers).toHaveLength(1)
+  })
+
+  it('preserves local connections and strips credentials from newly imported ones', () => {
+    const incoming = [
+      { ...llm, apiKey: 'fixture-stale-token' },
+      { ...llm, id: 'second', apiKey: 'fixture-imported-token' },
+      { ...llm, id: 'second' }
+    ]
+    const additions = addMissingConnectionConfigs([llm], incoming, exportProviderConfig)
+    expect(additions).toHaveLength(1)
+    expect(additions[0]).toMatchObject({ id: 'second', enabled: false, apiKey: '' })
+    expect(llm.apiKey).toBe('fixture-token')
   })
 })

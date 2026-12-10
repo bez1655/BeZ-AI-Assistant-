@@ -55,8 +55,7 @@ export default function BasicDataSettingsScreen() {
   const [isBackup, setIsBackup] = useState(false)
   const [cacheSize, setCacheSize] = useState<string>('--')
   const { isModalOpen, restoreSteps, overallStatus, startRestore, closeModal } = useRestore({
-    stepConfigs: DEFAULT_RESTORE_STEPS,
-    clearBeforeRestore: true
+    stepConfigs: DEFAULT_RESTORE_STEPS
   })
 
   const handleRestoreClose = () => {

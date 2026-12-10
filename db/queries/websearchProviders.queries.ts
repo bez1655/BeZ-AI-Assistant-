@@ -16,11 +16,19 @@ const logger = loggerService.withContext('DataBase WebSearchProviders')
  * @param providersToUpsert - 待插入或更新的网络搜索提供商数组
  * @throws 当数据库操作失败时抛出错误
  */
-export async function upsertWebSearchProviders(providersToUpsert: WebSearchProvider[]) {
+export async function upsertWebSearchProviders(
+  providersToUpsert: WebSearchProvider[],
+  options?: { preserveExisting?: boolean }
+) {
   if (providersToUpsert.length === 0) return
 
   try {
     const dbRecords = providersToUpsert.map(transformWebSearchProviderToDb)
+
+    if (options?.preserveExisting) {
+      await db.insert(websearch_providers).values(dbRecords).onConflictDoNothing({ target: websearch_providers.id })
+      return
+    }
 
     await db.transaction(async tx => {
       const updateFields = buildExcludedSet(dbRecords[0])

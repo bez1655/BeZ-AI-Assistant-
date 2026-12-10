@@ -666,7 +666,7 @@
         "reset_warning": "Are you sure you want to reset all data? This will delete all conversations, messages, and user-created content. This action cannot be undone.",
         "restore": {
           "clear_error": "Failed to clear existing data. Please try again.",
-          "confirm_warning": "Restoring from backup will overwrite all current app data.",
+          "confirm_warning": "Import adds data without clearing the app. Matching chat records can be updated; existing connections and credentials stay intact.",
           "error": "Restore Error",
           "error_message": "An error occurred during the restore process. Please check the file and try again.",
           "progress": {

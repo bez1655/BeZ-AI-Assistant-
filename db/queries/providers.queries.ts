@@ -16,11 +16,16 @@ const logger = loggerService.withContext('DataBase Providers')
  * @param providersToUpsert - 待插入或更新的提供商数组
  * @throws 当数据库操作失败时抛出错误
  */
-export async function upsertProviders(providersToUpsert: Provider[]) {
+export async function upsertProviders(providersToUpsert: Provider[], options?: { preserveExisting?: boolean }) {
   if (providersToUpsert.length === 0) return
 
   try {
     const dbRecords = providersToUpsert.map(transformProviderToDb)
+
+    if (options?.preserveExisting) {
+      await db.insert(providers).values(dbRecords).onConflictDoNothing({ target: providers.id })
+      return
+    }
 
     await db.transaction(async tx => {
       const updateFields = buildExcludedSet(dbRecords[0])

@@ -1,6 +1,5 @@
 import {
   assistantDatabase,
-  mcpDatabase,
   messageBlockDatabase,
   messageDatabase,
   providerDatabase,
@@ -10,7 +9,7 @@ import {
 import type { Dispatch } from '@reduxjs/toolkit'
 import dayjs from 'dayjs'
 import { randomUUID } from 'expo-crypto'
-import { Directory, File, Paths } from 'expo-file-system'
+import { Directory, File } from 'expo-file-system'
 import { unzip, zip } from 'react-native-zip-archive'
 
 import { getSystemAssistants } from '@/config/assistants'
@@ -27,7 +26,12 @@ import type {
 } from '@/types/databackup'
 import type { FileMetadata } from '@/types/file'
 import type { Message } from '@/types/message'
-import { exportAssistantConfig, exportProviderConfig, exportSearchConfig } from '@/utils/backupConnections'
+import {
+  addMissingConnectionConfigs,
+  exportAssistantConfig,
+  exportProviderConfig,
+  exportSearchConfig
+} from '@/utils/backupConnections'
 
 import { resetAppInitializationState, runAppDataMigrations } from './AppInitializationService'
 import { assistantService } from './AssistantService'
@@ -195,7 +199,10 @@ async function restoreIndexedDbData(data: ExportIndexedData, onProgress: OnProgr
 
 async function restoreReduxData(data: ExportReduxData, onProgress: OnProgressCallback, _dispatch: Dispatch) {
   onProgress({ step: 'restore_settings', status: 'in_progress' })
-  await providerDatabase.upsertProviders(data.llm.providers)
+  await providerDatabase.upsertProviders(
+    addMissingConnectionConfigs(await providerDatabase.getAllProviders(), data.llm.providers, exportProviderConfig),
+    { preserveExisting: true }
+  )
   providerService.invalidateCache()
   await providerService.refreshAllProvidersCache()
   const allSourceAssistants = [data.assistants.defaultAssistant, ...data.assistants.assistants]
@@ -204,7 +211,7 @@ async function restoreReduxData(data: ExportReduxData, onProgress: OnProgressCal
   const assistants = allSourceAssistants.map(
     (assistant, index) =>
       ({
-        ...assistant,
+        ...exportAssistantConfig(assistant),
         type: index === 0 ? 'system' : 'external'
       }) as Assistant
   )
@@ -212,13 +219,16 @@ async function restoreReduxData(data: ExportReduxData, onProgress: OnProgressCal
   logger.info(`Restoring ${assistants.length} assistants`)
   await assistantDatabase.upsertAssistants(assistants)
 
-  await websearchProviderDatabase.upsertWebSearchProviders(data.websearch.providers)
+  await websearchProviderDatabase.upsertWebSearchProviders(
+    addMissingConnectionConfigs(
+      await websearchProviderDatabase.getAllWebSearchProviders(),
+      data.websearch.providers,
+      exportSearchConfig
+    ),
+    { preserveExisting: true }
+  )
 
-  // 恢复 MCP 数据（如果存在，兼容旧备份）
-  if (data.mcp?.servers && data.mcp.servers.length > 0) {
-    logger.info(`Restoring ${data.mcp.servers.length} MCP servers`)
-    await mcpDatabase.upsertMcps(data.mcp.servers)
-  }
+  // MCP sessions and trust decisions are local to the configured device.
 
   await new Promise(resolve => setTimeout(resolve, 200)) // Delay between steps
 
@@ -235,15 +245,16 @@ export async function restore(
     DEFAULT_DOCUMENTS_STORAGE.create({ intermediates: true, overwrite: true })
   }
 
-  let unzipPath: string | undefined
+  const stagingDirectory = new Directory(DEFAULT_DOCUMENTS_STORAGE, `restore-${randomUUID()}`)
+  let stagingCreated = false
 
   try {
-    const extractedDirPath = Paths.join(DEFAULT_DOCUMENTS_STORAGE, backupFile.name.replace('.zip', ''))
+    stagingDirectory.create()
+    stagingCreated = true
     logger.info('Unzipping backup file...')
-    await unzip(backupFile.path, extractedDirPath)
-    unzipPath = extractedDirPath
+    await unzip(backupFile.path, stagingDirectory.uri)
 
-    const dataFile = new File(extractedDirPath, 'data.json')
+    const dataFile = new File(stagingDirectory, 'data.json')
 
     // TODO: 长期方案 - 重构备份格式为分文件存储，避免读取大 JSON 文件
     // 当前依赖 android:largeHeap="true" 来处理大文件（>100MB）
@@ -267,20 +278,7 @@ export async function restore(
     logger.info('Restoring IndexedDB data...')
     await restoreIndexedDbData(parsedData.indexedData, onProgress, dispatch)
 
-    // 保存备份版本号用于后续迁移
-    const backupVersion = parsedData.appInitializationVersion
-
-    // IndexedDB 数据已写入，释放内存
-    // @ts-ignore
-    parsedData.indexedData = null
-    // @ts-ignore
-    parsedData = null
-
-    // 设置备份时的版本号（旧备份默认为 1，跳过初始 seed）
-    // 然后运行增量迁移（从 backupVersion+1 到 latest）
-    const versionToSet = backupVersion ?? 1
-    logger.info(`Setting app initialization version to ${versionToSet} and running incremental migrations...`)
-    await preferenceService.set('app.initialization_version', versionToSet)
+    // Do not change the local migration version from an imported archive.
     await runAppDataMigrations()
 
     // 刷新所有服务缓存，确保使用恢复后的数据
@@ -291,9 +289,9 @@ export async function restore(
     logger.error('restore error: ', error)
     throw error
   } finally {
-    if (unzipPath) {
+    if (stagingCreated) {
       try {
-        new Directory(unzipPath).delete()
+        stagingDirectory.delete()
       } catch (cleanupError) {
         logger.error('Failed to cleanup temporary directory: ', cleanupError)
       }
@@ -304,7 +302,6 @@ export async function restore(
 function transformBackupData(data: string): {
   reduxData: ExportReduxData
   indexedData: ExportIndexedData
-  appInitializationVersion?: number
 } {
   let orginalData: any
 
@@ -325,9 +322,6 @@ function transformBackupData(data: string): {
   // 从 IndexedDB 提取 topics（这是数据的真实来源，包含所有 topics）
   const indexedDb: ImportIndexedData = orginalData.indexedDB
 
-  // 提取 app_initialization_version（旧备份可能没有此字段）
-  const appInitializationVersion: number | undefined = orginalData.app_initialization_version
-
   orginalData = null
   let persistDataString = localStorageData['persist:cherry-studio']
   localStorageData = null
@@ -338,8 +332,7 @@ function transformBackupData(data: string): {
     assistants: JSON.parse(rawReduxData.assistants),
     llm: JSON.parse(rawReduxData.llm),
     websearch: JSON.parse(rawReduxData.websearch),
-    settings: JSON.parse(rawReduxData.settings),
-    mcp: rawReduxData.mcp ? JSON.parse(rawReduxData.mcp) : undefined
+    settings: JSON.parse(rawReduxData.settings)
   }
 
   rawReduxData = null
@@ -406,8 +399,7 @@ function transformBackupData(data: string): {
 
   return {
     reduxData: reduxData,
-    indexedData: indexedDbData,
-    appInitializationVersion
+    indexedData: indexedDbData
   }
 }
 

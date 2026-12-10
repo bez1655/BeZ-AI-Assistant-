@@ -8,8 +8,8 @@ import {
 
 import type { Provider } from '@/types/assistant'
 
-export async function upsertProviders(providers: Provider[]) {
-  return _upsertProviders(providers)
+export async function upsertProviders(providers: Provider[], options?: { preserveExisting?: boolean }) {
+  return _upsertProviders(providers, options)
 }
 
 export async function deleteProvider(providerId: string) {
