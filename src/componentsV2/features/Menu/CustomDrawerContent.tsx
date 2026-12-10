@@ -4,6 +4,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
+import BrandIcon from '@/componentsV2/base/BrandIcon'
 import { IconButton } from '@/componentsV2/base/IconButton'
 import Image from '@/componentsV2/base/Image'
 import Text from '@/componentsV2/base/Text'
@@ -100,7 +101,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
             onPress={handleNavigateAssistantMarketScreen}>
             <XStack className="flex-1 items-center gap-3">
               <View className="bg-primary/15 rounded-xl p-2">
-                <MarketIcon size={22} />
+                <BrandIcon name="assistants" fallback={<MarketIcon size={22} />} />
               </View>
               <Text className="flex-1 text-base">{t('assistants.market.title')}</Text>
             </XStack>
@@ -144,7 +145,7 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
           />
           <Text className="flex-1 text-base" numberOfLines={2}>{userName || t('common.cherry_studio')}</Text>
         </PressableRow>
-        <IconButton icon={<Settings size={24} />} onPress={handleNavigateSettingsScreen} style={{ paddingRight: 16 }} />
+        <IconButton icon={<BrandIcon name="settings" fallback={<Settings size={24} />} />} onPress={handleNavigateSettingsScreen} style={{ paddingRight: 16 }} />
       </XStack>
     </View>
   )
