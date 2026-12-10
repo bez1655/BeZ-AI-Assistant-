@@ -41,7 +41,11 @@ jobs:
         run: pnpm exec expo prebuild --platform android --no-install
       - name: Build standalone QA APK
         working-directory: android
-        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+        # Expo's generated Gradle defaults cap JVM metaspace below the merged release-lint workload.
+        # Keep release lint enabled and bound parallel workers on GitHub-hosted runners.
+        run: >-
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 --stacktrace
+          '-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8'
       - name: Verify APK signature and identity
         shell: bash
         run: |
