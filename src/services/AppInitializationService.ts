@@ -31,11 +31,11 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
     app_version: '0.1.0',
     description: 'Initial app data seeding',
     migrate: async () => {
+      storage.set('language', resolveLanguage(storage.getString('language')))
       await seedDatabase(db)
 
       // Use direct database access for initial seeding (performance)
       // AssistantService cache will be built naturally as the app is used
-      storage.set('language', resolveLanguage(storage.getString('language')))
       const systemAssistants = getSystemAssistants()
       await assistantDatabase.upsertAssistants(systemAssistants)
 

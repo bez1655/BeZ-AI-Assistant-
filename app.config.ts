@@ -19,7 +19,7 @@ export default {
     version: appVersion,
     // orientation: 'portrait', 锁定竖屏
     orientation: 'default',
-    icon: './src/assets/images/favicon.png',
+    icon: './src/assets/app-icon/icon.png',
     scheme: 'bez-ai',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
@@ -45,7 +45,7 @@ export default {
     android: {
       adaptiveIcon: {
         foregroundImage: './src/assets/images/adaptive-icon.png',
-        backgroundColor: '#6366F1'
+        backgroundColor: '#0D0F14'
       },
       edgeToEdgeEnabled: true,
       package: 'com.bez.ai.assistant',

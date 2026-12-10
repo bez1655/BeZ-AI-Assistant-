@@ -68,11 +68,9 @@ export function getBuiltInAssistants(): Assistant[] {
   try {
     if (assistantsEnJsonData && !language.startsWith('zh')) {
       return JSON.parse(JSON.stringify(assistantsEnJsonData)) || []
-    } else if (assistantsZhJsonData && language.startsWith('zh')) {
-      return JSON.parse(JSON.stringify(assistantsZhJsonData)) || []
-    } else {
-      return JSON.parse(JSON.stringify(assistantsZhJsonData)) || []
     }
+
+    return JSON.parse(JSON.stringify(assistantsZhJsonData)) || []
   } catch (error) {
     logger.error('Error reading assistants data:', error)
     return []
