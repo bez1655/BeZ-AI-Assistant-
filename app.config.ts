@@ -119,6 +119,7 @@ export default {
       ],
       'expo-web-browser',
       'expo-sqlite',
+      ['expo-secure-store', { configureAndroidBackup: true }],
       [
         'expo-document-picker',
         {
