@@ -1,3 +1,4 @@
+import { bezAssistants } from '@/config/bezAssistants'
 import { resolveLanguage } from '@/config/languages'
 import { SYSTEM_MODELS } from '@/config/models/default'
 import assistantsEnJsonData from '@/resources/data/assistants-en.json'
@@ -67,7 +68,8 @@ export function getBuiltInAssistants(): Assistant[] {
 
   try {
     if (assistantsEnJsonData && !language.startsWith('zh')) {
-      return JSON.parse(JSON.stringify(assistantsEnJsonData)) || []
+      const original: Assistant[] = JSON.parse(JSON.stringify(assistantsEnJsonData)) || []
+      return language === 'ru-RU' ? [...bezAssistants, ...original] : original
     }
 
     return JSON.parse(JSON.stringify(assistantsZhJsonData)) || []

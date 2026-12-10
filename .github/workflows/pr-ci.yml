@@ -47,19 +47,36 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Workspace Packages
+        id: workspace
         run: pnpm -r run build
 
       - name: Lint Check
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm exec eslint .
 
       - name: Format Check
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm exec prettier --check .
 
       - name: Type Check
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm typecheck
 
       - name: i18n Check
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm check:i18n
 
       - name: Test
+        if: ${{ !cancelled() && steps.workspace.outcome == 'success' }}
         run: pnpm test:ci
+
+      - name: Generate formatting patch on failure
+        if: ${{ failure() && steps.workspace.outcome == 'success' }}
+        run: |
+          pnpm exec prettier --write . >/dev/null
+          git diff > /tmp/formatting.patch
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() && steps.workspace.outcome == 'success' }}
+        with:
+          name: formatting-patch
+          path: /tmp/formatting.patch

@@ -9,7 +9,8 @@ import {
   GridSkeleton,
   HeaderBar,
   SafeAreaContainer,
-  SearchInput
+  SearchInput,
+  Text
 } from '@/componentsV2'
 import { presentAssistantItemSheet } from '@/componentsV2/features/Assistant/AssistantItemSheet'
 import AssistantsTabContent from '@/componentsV2/features/Assistant/AssistantsTabContent'
@@ -24,17 +25,16 @@ export default function AssistantMarketScreen() {
   const { t } = useTranslation()
   const navigation = useNavigation<DrawerNavigationProps>()
 
-  const { assistants: builtInAssistants } = useBuiltInAssistants()
+  const { assistants: builtInAssistants, isLoading } = useBuiltInAssistants()
   const {
     searchText,
     setSearchText,
     filteredItems: filteredAssistants
   } = useSearch(
     builtInAssistants,
-    useCallback((assistant: Assistant) => [assistant.name || '', assistant.id || ''], [])
+    useCallback((assistant: Assistant) => [assistant.name || '', assistant.id || '', assistant.description || '', ...(assistant.group || [])], [])
   )
 
-  const isLoading = !builtInAssistants || builtInAssistants.length === 0
   const showSkeleton = useSkeletonLoading(isLoading)
 
   const handleMenuPress = () => {
@@ -70,6 +70,11 @@ export default function AssistantMarketScreen() {
               value={searchText}
               onChangeText={setSearchText}
             />
+            {!showSkeleton && (
+              <Text className="text-foreground-secondary px-1 text-xs">
+                {filteredAssistants.length} / {builtInAssistants.length}
+              </Text>
+            )}
             {showSkeleton ? (
               <GridSkeleton />
             ) : (

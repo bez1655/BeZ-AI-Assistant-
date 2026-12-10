@@ -19,6 +19,7 @@ import { ArrowUpRight, Copyright, Github, Globe, Mail, Rss } from '@/componentsV
 import { loggerService } from '@/services/LoggerService'
 
 import packageJson from '../../../../package.json'
+const PROJECT_URL = 'https://github.com/bez1655/BeZ-AI-Assistant-'
 const logger = loggerService.withContext('AboutScreen')
 
 export default function AboutScreen() {
@@ -39,7 +40,7 @@ export default function AboutScreen() {
         title={t('settings.about.header')}
         rightButton={{
           icon: <Github size={24} />,
-          onPress: async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-')
+          onPress: async () => await openLink(PROJECT_URL)
         }}
       />
       <Container>
@@ -70,37 +71,35 @@ export default function AboutScreen() {
           </Group>
 
           <Group>
-            <PressableRow
-              onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/releases/')}>
+            <PressableRow onPress={async () => await openLink(`${PROJECT_URL}/releases/`)}>
               <XStack className="items-center gap-2.5">
                 <Rss size={20} />
                 <Text>{t('settings.about.releases.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-')}>
+            <PressableRow onPress={async () => await openLink(PROJECT_URL)}>
               <XStack className="items-center gap-3">
                 <Globe size={20} />
                 <Text>{t('settings.about.website.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/issues/')}>
+            <PressableRow onPress={async () => await openLink(`${PROJECT_URL}/issues/`)}>
               <XStack className="items-center gap-3">
                 <Github size={20} />
                 <Text>{t('settings.about.feedback.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow
-              onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/blob/main/LICENSE')}>
+            <PressableRow onPress={async () => await openLink(`${PROJECT_URL}/blob/main/LICENSE`)}>
               <XStack className="items-center gap-3">
                 <Copyright size={20} />
                 <Text>{t('settings.about.license.title')}</Text>
               </XStack>
               <ArrowUpRight size={16} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://github.com/bez1655/BeZ-AI-Assistant-/issues/new')}>
+            <PressableRow onPress={async () => await openLink(`${PROJECT_URL}/issues/new`)}>
               <XStack className="items-center gap-3">
                 <Mail size={20} />
                 <Text>{t('settings.about.contact.title')}</Text>

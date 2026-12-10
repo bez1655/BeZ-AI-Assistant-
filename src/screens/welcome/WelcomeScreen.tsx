@@ -60,8 +60,7 @@ export default function WelcomeScreen() {
               </View>
             </View>
           </View>
-          {/* register and login*/}
-          <View className="bg-card w-full items-center justify-center px-6 py-6">
+          <View className="bg-card w-full items-center justify-center p-6">
             <YStack className="w-full items-center justify-center gap-4">
               <Button
                 pressableFeedbackVariant="ripple"
@@ -78,7 +77,9 @@ export default function WelcomeScreen() {
                 className="min-h-12 w-full rounded-xl px-4 py-3"
                 variant="secondary"
                 onPress={handleStart}>
-                <Button.Label className="text-foreground w-full text-center text-base">{t('common.start')}</Button.Label>
+                <Button.Label className="text-foreground w-full text-center text-base">
+                  {t('common.start')}
+                </Button.Label>
               </Button>
             </YStack>
           </View>
