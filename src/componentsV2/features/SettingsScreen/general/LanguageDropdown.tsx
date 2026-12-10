@@ -5,13 +5,13 @@ import { Pressable } from 'react-native'
 import SelectionDropdown, { type SelectionDropdownItem } from '@/componentsV2/base/SelectionDropdown'
 import Text from '@/componentsV2/base/Text'
 import { ChevronsUpDown } from '@/componentsV2/icons'
-import { defaultLanguage, languagesOptions } from '@/config/languages'
+import { languagesOptions, resolveLanguage } from '@/config/languages'
 import { useBuiltInAssistants } from '@/hooks/useAssistant'
 import { storage } from '@/utils'
 
 export function LanguageDropdown() {
   const { i18n } = useTranslation()
-  const [currentLanguage, setCurrentLanguage] = useState<string>(storage.getString('language') || defaultLanguage)
+  const [currentLanguage, setCurrentLanguage] = useState<string>(resolveLanguage(storage.getString('language')))
   const { resetBuiltInAssistants } = useBuiltInAssistants()
 
   const handleLanguageChange = async (langCode: string) => {
@@ -30,7 +30,7 @@ export function LanguageDropdown() {
 
   const getCurrentLanguageLabel = () => {
     const current = languagesOptions.find(item => item.value === currentLanguage)
-    return current ? `${current.flag} ${current.label}` : '🇺🇸 English'
+    return current ? `${current.flag} ${current.label}` : '🇷🇺 Русский'
   }
 
   return (

@@ -112,7 +112,7 @@
       "think": "Thinking for {{seconds}} seconds",
       "think_done": "Thought deeply for {{seconds}} seconds",
       "think_expand": "Tap to read my mind",
-      "title": "Welcome to Cherry Studio!",
+      "title": "Welcome to BeZ AI Assistant!",
       "topics": {
         "list": "List",
         "search": {
@@ -128,7 +128,7 @@
       "camera": "Camera",
       "cancel": "Cancel",
       "check": "Check",
-      "cherry_studio": "Cherry Studio",
+      "cherry_studio": "BeZ AI Assistant",
       "cherry_studio_description": "A Powerful AI assistant for producer",
       "clear_all": "Clear All",
       "close": "Close",
@@ -173,7 +173,7 @@
       "see_all": "See All",
       "select_all": "Select All",
       "source": "Source",
-      "start": "Get Started with Cherry Studio 🎉",
+      "start": "Get Started with BeZ AI Assistant 🎉",
       "stop": "Stop",
       "this_week": "This Week",
       "today": "Today",
@@ -184,7 +184,7 @@
       "visit": "Visit",
       "websearch": "Web Search",
       "welcome": {
-        "message1": "Welcome to Cherry Studio 🎉",
+        "message1": "Welcome to BeZ AI Assistant 🎉",
         "message2": "Start creating and enjoying"
       },
       "yesterday": "Yesterday"
@@ -1053,7 +1053,7 @@
       "error": "Speech recognition error",
       "not_available": "Speech recognition is not available",
       "permission_denied": "Microphone permission denied",
-      "permission_denied_message": "Please allow Cherry Studio to access your microphone in Settings",
+      "permission_denied_message": "Please allow BeZ AI Assistant to access your microphone in Settings",
       "start": "Start voice input",
       "stop": "Stop voice input"
     }
