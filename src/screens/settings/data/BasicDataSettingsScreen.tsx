@@ -201,20 +201,20 @@ export default function BasicDataSettingsScreen() {
 
   const handleOpenAppLogs = async () => {
     try {
-      const logPath = Paths.join(Paths.document.uri, 'app.log')
-      const result = await saveFileToFolder(logPath, 'app.log', 'text/plain')
+      const log = await loggerService.prepareLogExport()
+      const result = await saveFileToFolder(log.uri, log.name, 'text/plain')
 
       if (!result.success && result.message !== 'cancelled') {
         presentDialog('info', {
           title: t('settings.data.app_logs'),
-          content: `${t('settings.data.log_location')}: ${Paths.join(Paths.document.uri, 'app.log')}`
+          content: t('common.error')
         })
       }
     } catch (error) {
       logger.error('handleOpenAppLogs', error as Error)
       presentDialog('info', {
         title: t('settings.data.app_logs'),
-        content: `${t('settings.data.log_location')}: ${Paths.join(Paths.document.uri, 'app.log')}`
+        content: t('common.error')
       })
     }
   }
