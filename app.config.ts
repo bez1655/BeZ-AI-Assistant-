@@ -6,6 +6,9 @@ import packageJson from './package.json'
 const appVersion = packageJson.version
 const projectId = process.env.BEZ_EAS_PROJECT_ID?.trim()
 const owner = process.env.BEZ_EAS_OWNER?.trim()
+const profile = process.env.EAS_BUILD_PROFILE ?? process.env.PROFILE
+// Cleartext is never enabled in QA or production. An isolated local development build may opt in.
+const allowDevHttp = profile === 'development' && process.env.BEZ_DEV_HTTP === '1'
 
 if (projectId === '80096eaf-3ad0-4b87-a466-15f04da1bacc') {
   throw new Error('The upstream EAS project is not allowed for BeZ builds.')
@@ -67,7 +70,7 @@ export default {
             gradleVersion: '8.13',
             androidGradlePluginVersion: '8.13.0',
             buildArchs: ['arm64-v8a'],
-            usesCleartextTraffic: true
+            usesCleartextTraffic: allowDevHttp
           }
         }
       ],
