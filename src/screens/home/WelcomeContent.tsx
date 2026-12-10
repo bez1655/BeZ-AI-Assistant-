@@ -10,18 +10,19 @@ const WelcomeContent = () => {
 
   return (
     <Pressable className="h-full w-full flex-1 items-center justify-center" onPress={() => Keyboard.dismiss()}>
-      <YStack className="items-center justify-center px-6">
+      <YStack className="w-full max-w-[440px] items-center justify-center gap-3 px-6">
         <FastSquircleView
           style={{
-            width: 144,
-            height: 144,
-            borderRadius: 35,
+            width: 112,
+            height: 112,
+            borderRadius: 28,
             overflow: 'hidden'
           }}
           cornerSmoothing={0.6}>
           <Image className="h-full w-full" source={require('@/assets/images/favicon.png')} />
         </FastSquircleView>
-        <Text className="mt-5 text-center text-xl font-bold">{t('chat.title')}</Text>
+        <Text className="mt-2 text-center text-2xl font-bold">{t('chat.title')}</Text>
+        <Text className="text-foreground-secondary text-center text-sm">{t('common.cherry_studio_description')}</Text>
       </YStack>
     </Pressable>
   )

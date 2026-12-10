@@ -43,7 +43,7 @@ export default function SettingsScreen() {
     {
       items: [
         {
-          title: userName,
+          title: userName || t('common.cherry_studio'),
           screen: 'AboutSettings',
           specificScreen: 'PersonalScreen',
           icon: avatar
@@ -183,10 +183,10 @@ function SettingItem({ title, screen, icon, specificScreen }: SettingItemProps) 
   }
 
   return (
-    <PressableRow onPress={handlePress}>
-      <XStack className="items-center gap-3">
-        {renderIcon()}
-        <YStack>
+    <PressableRow className="min-h-14 rounded-xl py-3" onPress={handlePress}>
+      <XStack className="min-w-0 flex-1 items-center gap-3">
+        <View className="bg-primary/10 rounded-xl p-2">{renderIcon()}</View>
+        <YStack className="min-w-0 flex-1">
           <Text className="font-bold">{title}</Text>
         </YStack>
       </XStack>
