@@ -28,8 +28,10 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.0.12077973 cmake;3.22.1'
           log-accepted-android-sdk-licenses: false
+      - name: Verify pinned Android native toolchain before offline build
+        run: bash scripts/check-android-emulator-toolchain.sh
       - name: Restore dependency cache produced by this run's ARM64 build
         uses: actions/cache/restore@v4
         with:
