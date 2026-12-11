@@ -34,15 +34,7 @@
       },
       "android": {
         "buildType": "apk",
-        "withoutCredentials": "true",
         "gradleCommand": ":app:assembleRelease -PreactNativeArchitectures=arm64-v8a"
-      }
-    }
-  },
-  "submit": {
-    "production": {
-      "ios": {
-        "ascAppId": "6754246754"
       }
     }
   }

@@ -112,7 +112,7 @@
       "think": "Thinking for {{seconds}} seconds",
       "think_done": "Thought deeply for {{seconds}} seconds",
       "think_expand": "Tap to read my mind",
-      "title": "Welcome to Cherry Studio!",
+      "title": "Welcome to BeZ AI Assistant!",
       "topics": {
         "list": "List",
         "search": {
@@ -128,8 +128,8 @@
       "camera": "Camera",
       "cancel": "Cancel",
       "check": "Check",
-      "cherry_studio": "Cherry Studio",
-      "cherry_studio_description": "A Powerful AI assistant for producer",
+      "cherry_studio": "BeZ AI Assistant",
+      "cherry_studio_description": "Your personal AI assistant for work and creativity",
       "clear_all": "Clear All",
       "close": "Close",
       "confirm": "Confirm",
@@ -173,7 +173,7 @@
       "see_all": "See All",
       "select_all": "Select All",
       "source": "Source",
-      "start": "Get Started with Cherry Studio 🎉",
+      "start": "Get started",
       "stop": "Stop",
       "this_week": "This Week",
       "today": "Today",
@@ -184,8 +184,8 @@
       "visit": "Visit",
       "websearch": "Web Search",
       "welcome": {
-        "message1": "Welcome to Cherry Studio 🎉",
-        "message2": "Start creating and enjoying"
+        "message1": "Welcome to BeZ AI Assistant 🎉",
+        "message2": "Your personal AI assistant"
       },
       "yesterday": "Yesterday"
     },
@@ -567,7 +567,7 @@
         "title": "About Us",
         "website": {
           "button": "Website",
-          "title": "Official Website"
+          "title": "Project page"
         }
       },
       "assistant": {
@@ -598,6 +598,7 @@
         },
         "app_logs": "App Logs",
         "backup": "Data Backup",
+        "backup_privacy": "API keys, access credentials, and MCP connections are not included.",
         "basic_title": "Basic Data Settings",
         "clear_cache": {
           "button": "Clear Cache ({{cacheSize}})",
@@ -665,7 +666,7 @@
         "reset_warning": "Are you sure you want to reset all data? This will delete all conversations, messages, and user-created content. This action cannot be undone.",
         "restore": {
           "clear_error": "Failed to clear existing data. Please try again.",
-          "confirm_warning": "Restoring from backup will overwrite all current app data.",
+          "confirm_warning": "Import adds data without clearing the app. Matching chat records can be updated; existing connections and credentials stay intact.",
           "error": "Restore Error",
           "error_message": "An error occurred during the restore process. Please check the file and try again.",
           "progress": {
@@ -1053,7 +1054,7 @@
       "error": "Speech recognition error",
       "not_available": "Speech recognition is not available",
       "permission_denied": "Microphone permission denied",
-      "permission_denied_message": "Please allow Cherry Studio to access your microphone in Settings",
+      "permission_denied_message": "Please allow BeZ AI Assistant to access your microphone in Settings",
       "start": "Start voice input",
       "stop": "Stop voice input"
     }

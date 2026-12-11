@@ -7,8 +7,18 @@ import { db } from '..'
 import { transformDbToWebSearchProvider, transformWebSearchProviderToDb } from '../mappers'
 import { websearch_providers } from '../schema'
 import { buildExcludedSet } from '../utils/buildExcludedSet'
+import { credentialVault } from '../utils/nativeCredentialVault'
 
 const logger = loggerService.withContext('DataBase WebSearchProviders')
+
+function readCredentialFields(row: typeof websearch_providers.$inferSelect): WebSearchProvider {
+  return transformDbToWebSearchProvider({
+    ...row,
+    api_key: credentialVault.resolveSync(row.api_key) ?? undefined,
+    basic_auth_username: credentialVault.resolveSync(row.basic_auth_username) ?? undefined,
+    basic_auth_password: credentialVault.resolveSync(row.basic_auth_password) ?? undefined
+  })
+}
 
 /**
  * 批量插入或更新网络搜索提供商配置
@@ -16,11 +26,26 @@ const logger = loggerService.withContext('DataBase WebSearchProviders')
  * @param providersToUpsert - 待插入或更新的网络搜索提供商数组
  * @throws 当数据库操作失败时抛出错误
  */
-export async function upsertWebSearchProviders(providersToUpsert: WebSearchProvider[]) {
+export async function upsertWebSearchProviders(
+  providersToUpsert: WebSearchProvider[],
+  options?: { preserveExisting?: boolean }
+) {
   if (providersToUpsert.length === 0) return
 
   try {
-    const dbRecords = providersToUpsert.map(transformWebSearchProviderToDb)
+    const dbRecords = await Promise.all(
+      providersToUpsert.map(async provider => ({
+        ...transformWebSearchProviderToDb(provider),
+        api_key: await credentialVault.stage(provider.apiKey),
+        basic_auth_username: await credentialVault.stage(provider.basicAuthUsername),
+        basic_auth_password: await credentialVault.stage(provider.basicAuthPassword)
+      }))
+    )
+
+    if (options?.preserveExisting) {
+      await db.insert(websearch_providers).values(dbRecords).onConflictDoNothing({ target: websearch_providers.id })
+      return
+    }
 
     await db.transaction(async tx => {
       const updateFields = buildExcludedSet(dbRecords[0])
@@ -49,7 +74,7 @@ export async function getAllWebSearchProviders(): Promise<WebSearchProvider[]> {
       return []
     }
 
-    return result.map(transformDbToWebSearchProvider)
+    return result.map(readCredentialFields)
   } catch (error) {
     logger.error('Error in getAllWebSearchProviders:', error)
     throw error
@@ -71,7 +96,7 @@ export async function getWebSearchProviderById(providerId: string): Promise<WebS
       return null
     }
 
-    return transformDbToWebSearchProvider(result)
+    return readCredentialFields(result)
   } catch (error) {
     logger.error('Error in getWebSearchProviderById:', error)
     throw error
@@ -93,7 +118,7 @@ export function getWebSearchProviderByIdSync(providerId: string): WebSearchProvi
       return undefined
     }
 
-    return transformDbToWebSearchProvider(result)
+    return readCredentialFields(result)
   } catch (error) {
     logger.error('Error in getWebSearchProviderById:', error)
     throw error

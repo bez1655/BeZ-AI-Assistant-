@@ -4,6 +4,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
+import BrandIcon from '@/componentsV2/base/BrandIcon'
 import { IconButton } from '@/componentsV2/base/IconButton'
 import Image from '@/componentsV2/base/Image'
 import Text from '@/componentsV2/base/Text'
@@ -84,26 +85,37 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
         flex: 1,
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
-        backgroundColor: isDark ? '#121213' : '#f7f7f7'
+        backgroundColor: isDark ? '#0D0F14' : '#f7f7f7'
       }}>
       <YStack className="flex-1 gap-2.5">
-        <YStack className="gap-1.5 px-2.5">
+        <YStack className="gap-2 px-3">
+          <XStack className="bg-card border-border items-center gap-3 rounded-2xl border p-3">
+            <Image className="h-12 w-12 rounded-xl" source={require('@/assets/app-icon/icon.png')} />
+            <YStack className="min-w-0 flex-1 gap-1">
+              <Text className="text-base font-bold">{t('common.cherry_studio')}</Text>
+              <Text className="text-foreground-secondary text-xs">{t('common.welcome.message2')}</Text>
+            </YStack>
+          </XStack>
           <PressableRow
-            className="flex-row items-center justify-between rounded-lg px-2.5 py-2.5"
+            className="bg-card min-h-12 flex-row items-center justify-between rounded-xl px-3 py-3"
             onPress={handleNavigateAssistantMarketScreen}>
-            <XStack className="items-center justify-center gap-2.5">
-              <MarketIcon size={24} />
-              <Text className="text-base">{t('assistants.market.title')}</Text>
+            <XStack className="flex-1 items-center gap-3">
+              <View className="bg-primary/15 rounded-xl p-2">
+                <BrandIcon name="assistants" fallback={<MarketIcon size={22} />} />
+              </View>
+              <Text className="flex-1 text-base">{t('assistants.market.title')}</Text>
             </XStack>
             <RowRightArrow />
           </PressableRow>
 
           <PressableRow
-            className="flex-row items-center justify-between rounded-lg px-2.5 py-2.5"
+            className="bg-card min-h-12 flex-row items-center justify-between rounded-xl px-3 py-3"
             onPress={handleNavigateMcpScreen}>
-            <XStack className="items-center justify-center gap-2.5">
-              <MCPIcon size={24} />
-              <Text className="text-base">{t('mcp.server.title')}</Text>
+            <XStack className="flex-1 items-center gap-3">
+              <View className="bg-primary/15 rounded-xl p-2">
+                <MCPIcon size={22} />
+              </View>
+              <Text className="flex-1 text-base">{t('mcp.server.title')}</Text>
             </XStack>
             <RowRightArrow />
           </PressableRow>
@@ -126,14 +138,20 @@ export default function CustomDrawerContent(props: DrawerContentComponentProps) 
       </YStack>
 
       <XStack className="items-center justify-between">
-        <PressableRow className="items-center gap-2.5" onPress={handleNavigatePersonalScreen}>
+        <PressableRow className="min-w-0 flex-1 items-center gap-2.5" onPress={handleNavigatePersonalScreen}>
           <Image
             className="h-12 w-12 rounded-full"
             source={avatar ? { uri: avatar } : require('@/assets/images/favicon.png')}
           />
-          <Text className="text-base">{userName || t('common.cherry_studio')}</Text>
+          <Text className="flex-1 text-base" numberOfLines={2}>
+            {userName || t('common.cherry_studio')}
+          </Text>
         </PressableRow>
-        <IconButton icon={<Settings size={24} />} onPress={handleNavigateSettingsScreen} style={{ paddingRight: 16 }} />
+        <IconButton
+          icon={<BrandIcon name="settings" fallback={<Settings size={24} />} />}
+          onPress={handleNavigateSettingsScreen}
+          style={{ paddingRight: 16 }}
+        />
       </XStack>
     </View>
   )

@@ -4,44 +4,54 @@ import packageJson from './package.json'
 
 // Read version from environment variable (set during build) or fallback to package.json
 const appVersion = packageJson.version
+const projectId = process.env.BEZ_EAS_PROJECT_ID?.trim()
+const owner = process.env.BEZ_EAS_OWNER?.trim()
+const profile = process.env.EAS_BUILD_PROFILE ?? process.env.PROFILE
+// Cleartext is never enabled in QA or production. An isolated local development build may opt in.
+const allowDevHttp = profile === 'development' && process.env.BEZ_DEV_HTTP === '1'
+
+if (projectId === '80096eaf-3ad0-4b87-a466-15f04da1bacc') {
+  throw new Error('The upstream EAS project is not allowed for BeZ builds.')
+}
 
 export default {
   expo: {
-    name: 'Cherry Studio',
-    slug: 'cherry-studio',
+    name: 'BeZ AI Assistant',
+    slug: 'bez-ai-assistant',
+    ...(owner ? { owner } : {}),
     version: appVersion,
     // orientation: 'portrait', 锁定竖屏
     orientation: 'default',
-    icon: './src/assets/images/favicon.png',
-    scheme: 'cherry-studio',
+    icon: './src/assets/app-icon/icon.png',
+    scheme: 'bez-ai',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
-    entryPoint: './src/app.js',
     updates: {
-      url: 'https://u.expo.dev/80096eaf-3ad0-4b87-a466-15f04da1bacc'
+      // Enable OTA only after linking an independent BeZ EAS project.
+      enabled: false
     },
     runtimeVersion: {
       policy: 'appVersion'
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.cherry-ai.cherry-studio-app',
+      bundleIdentifier: 'com.bez.ai.assistant',
       userInterfaceStyle: 'automatic',
       infoPlist: {
         LSApplicationQueriesSchemes: ['shortcuts'],
-        NSSpeechRecognitionUsageDescription: 'Allow Cherry Studio App to use speech recognition for voice input.',
+        NSSpeechRecognitionUsageDescription: 'Разрешите BeZ AI Assistant распознавать речь для голосового ввода.',
         NSBonjourServices: ['_cherrystudio._tcp', '_http._tcp'],
         NSLocalNetworkUsageDescription:
-          'Cherry Studio needs to access the local network to discover and connect to desktop applications.'
+          'BeZ AI Assistant использует локальную сеть для поиска настольных приложений и подключения к ним.'
       }
     },
     android: {
       adaptiveIcon: {
         foregroundImage: './src/assets/images/adaptive-icon.png',
-        backgroundColor: '#F65D5D'
+        backgroundColor: '#0D0F14'
       },
       edgeToEdgeEnabled: true,
-      package: 'com.cherry_ai.cherry_studio_app',
+      package: 'com.bez.ai.assistant',
       userInterfaceStyle: 'automatic',
       predictiveBackGestureEnabled: false,
       permissions: ['android.permission.ACCESS_WIFI_STATE', 'android.permission.CHANGE_WIFI_MULTICAST_STATE']
@@ -60,7 +70,7 @@ export default {
             gradleVersion: '8.13',
             androidGradlePluginVersion: '8.13.0',
             buildArchs: ['arm64-v8a'],
-            usesCleartextTraffic: true
+            usesCleartextTraffic: allowDevHttp
           }
         }
       ],
@@ -73,7 +83,7 @@ export default {
           backgroundColor: '#ffffff',
           dark: {
             image: './src/assets/images/ios-splash-icon.png',
-            backgroundColor: '#000000'
+            backgroundColor: '#0D0F14'
           },
           ios: {
             splash: {
@@ -82,7 +92,7 @@ export default {
               resizeMode: 'contain',
               dark: {
                 image: './src/assets/images/ios-splash-icon.png',
-                backgroundColor: '#000000'
+                backgroundColor: '#0D0F14'
               }
             }
           },
@@ -93,7 +103,7 @@ export default {
               resizeMode: 'contain',
               dark: {
                 image: './src/assets/images/ios-splash-icon.png',
-                backgroundColor: '#000000'
+                backgroundColor: '#0D0F14'
               }
             }
           }
@@ -109,6 +119,7 @@ export default {
       ],
       'expo-web-browser',
       'expo-sqlite',
+      ['expo-secure-store', { configureAndroidBackup: true }],
       [
         'expo-document-picker',
         {
@@ -118,38 +129,37 @@ export default {
       [
         'expo-image-picker',
         {
-          photosPermission: 'The app accesses your photos to let you share them with your friends.'
+          photosPermission: 'Разрешите BeZ AI Assistant выбирать фотографии для отправки в чат.'
         }
       ],
       [
         'expo-camera',
         {
-          cameraPermission: 'Allow Cherry Studio App to access your camera',
-          // microphonePermission: 'Allow Cherry Studio App to access your microphone',
+          cameraPermission: 'Разрешите BeZ AI Assistant использовать камеру.',
           recordAudioAndroid: true
         }
       ],
       [
         'expo-media-library',
         {
-          photosPermission: 'Allow Cherry Studio App to save images to your photo library.',
-          savePhotosPermission: 'Allow Cherry Studio App to save images to your photo library.',
+          photosPermission: 'Разрешите BeZ AI Assistant сохранять изображения в медиатеку.',
+          savePhotosPermission: 'Разрешите BeZ AI Assistant сохранять изображения в медиатеку.',
           isAccessMediaLocationEnabled: true
         }
       ],
       [
         'expo-calendar',
         {
-          calendarPermission: 'Allow Cherry Studio App to access your calendar.',
-          remindersPermission: 'Allow Cherry Studio App to access your reminders.'
+          calendarPermission: 'Разрешите BeZ AI Assistant доступ к календарю.',
+          remindersPermission: 'Разрешите BeZ AI Assistant доступ к напоминаниям.'
         }
       ],
       ['react-native-compressor'],
       [
         'expo-speech-recognition',
         {
-          microphonePermission: 'Allow Cherry Studio App to use your microphone for voice input.',
-          speechRecognitionPermission: 'Allow Cherry Studio App to use speech recognition.'
+          microphonePermission: 'Разрешите BeZ AI Assistant использовать микрофон для голосового ввода.',
+          speechRecognitionPermission: 'Разрешите BeZ AI Assistant распознавать речь.'
         }
       ],
       [
@@ -177,9 +187,7 @@ export default {
       tsconfigPaths: true
     },
     extra: {
-      eas: {
-        projectId: '80096eaf-3ad0-4b87-a466-15f04da1bacc'
-      },
+      ...(projectId ? { eas: { projectId } } : {}),
       appVersion
     }
   }

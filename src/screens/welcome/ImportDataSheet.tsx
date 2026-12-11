@@ -46,8 +46,7 @@ export const ImportDataSheet: React.FC = () => {
   const { isDark } = useTheme()
   const [isVisible, setIsVisible] = useState(false)
   const { isModalOpen, restoreSteps, overallStatus, startRestore, closeModal } = useRestore({
-    stepConfigs: DEFAULT_RESTORE_STEPS,
-    clearBeforeRestore: true
+    stepConfigs: DEFAULT_RESTORE_STEPS
   })
 
   useEffect(() => {

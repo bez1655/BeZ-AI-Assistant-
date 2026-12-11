@@ -6,8 +6,13 @@ import type { MCPServer } from '@/types/mcp'
 import { db } from '..'
 import { transformDbToMcp, transformMcpToDb } from '../mappers'
 import { mcp } from '../schema/mcp'
+import { credentialVault } from '../utils/nativeCredentialVault'
 
 const logger = loggerService.withContext('DataBase MCP')
+
+function readMcp(row: typeof mcp.$inferSelect): MCPServer {
+  return transformDbToMcp({ ...row, headers: credentialVault.resolveSync(row.headers) })
+}
 
 /**
  * 批量插入或更新 MCP 服务器配置
@@ -17,7 +22,12 @@ const logger = loggerService.withContext('DataBase MCP')
  */
 export async function upsertMcps(mcpServers: MCPServer[]) {
   try {
-    const dbRecords = mcpServers.map(transformMcpToDb)
+    const dbRecords = await Promise.all(
+      mcpServers.map(async server => {
+        const record = transformMcpToDb(server)
+        return { ...record, headers: await credentialVault.stage(record.headers) }
+      })
+    )
     await db.transaction(async tx => {
       const upsertPromises = dbRecords.map(record =>
         tx.insert(mcp).values(record).onConflictDoUpdate({
@@ -42,7 +52,7 @@ export async function upsertMcps(mcpServers: MCPServer[]) {
 export async function getMcps(): Promise<MCPServer[]> {
   try {
     const result = await db.select().from(mcp)
-    return result.map(transformDbToMcp)
+    return result.map(readMcp)
   } catch (error) {
     logger.error('Error getting all MCP servers:', error)
     throw error
@@ -63,7 +73,7 @@ export async function getMcpById(id: string): Promise<MCPServer | null> {
       return null
     }
 
-    return transformDbToMcp(result[0])
+    return readMcp(result[0])
   } catch (error) {
     logger.error(`Error getting MCP server by ID ${id}:`, error)
     throw error

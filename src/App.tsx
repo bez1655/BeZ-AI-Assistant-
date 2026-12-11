@@ -100,10 +100,22 @@ function ThemedApp() {
     Uniwind.setTheme(isDark ? 'dark' : 'light')
   }, [isDark])
 
+  const baseTheme = isDark ? DarkTheme : DefaultTheme
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: isDark ? '#818CF8' : '#4F46E5',
+      background: isDark ? '#0D0F14' : '#F7F8FC',
+      card: isDark ? '#161A23' : '#FFFFFF',
+      border: isDark ? '#292D3A' : '#E2E5EF'
+    }
+  }
+
   return (
     <HeroUINativeProvider>
       <KeyboardProvider>
-        <NavigationContainer theme={isDark ? DarkTheme : DefaultTheme}>
+        <NavigationContainer theme={navigationTheme}>
           <SystemBars style={isDark ? 'light' : 'dark'} />
           <DialogProvider>
             <ToastProvider>

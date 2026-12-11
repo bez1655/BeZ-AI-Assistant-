@@ -17,6 +17,7 @@ import {
   XStack,
   YStack
 } from '@/componentsV2'
+import BrandIcon from '@/componentsV2/base/BrandIcon'
 import { Cloud, Globe, HardDrive, Info, Package, Settings2 } from '@/componentsV2/icons/LucideIcon'
 import { useSettings } from '@/hooks/useSettings'
 import { useSwipeGesture } from '@/hooks/useSwipeGesture'
@@ -43,7 +44,7 @@ export default function SettingsScreen() {
     {
       items: [
         {
-          title: userName,
+          title: userName || t('common.cherry_studio'),
           screen: 'AboutSettings',
           specificScreen: 'PersonalScreen',
           icon: avatar
@@ -57,13 +58,13 @@ export default function SettingsScreen() {
           title: t('settings.provider.title'),
           screen: 'ProvidersSettings',
           specificScreen: 'ProviderListScreen',
-          icon: <Cloud size={24} />
+          icon: <BrandIcon name="models" fallback={<Cloud size={24} />} />
         },
         {
           title: t('settings.assistant.title'),
           screen: 'AssistantSettings',
           specificScreen: 'AssistantSettingsScreen',
-          icon: <Package size={24} />
+          icon: <BrandIcon name="assistants" fallback={<Package size={24} />} />
         },
         {
           title: t('settings.websearch.title'),
@@ -80,13 +81,13 @@ export default function SettingsScreen() {
           title: t('settings.general.title'),
           screen: 'GeneralSettings',
           specificScreen: 'GeneralSettingsScreen',
-          icon: <Settings2 size={24} />
+          icon: <BrandIcon name="settings" fallback={<Settings2 size={24} />} />
         },
         {
           title: t('settings.data.title'),
           screen: 'DataSourcesSettings',
           specificScreen: 'DataSettingsScreen',
-          icon: <HardDrive size={24} />
+          icon: <BrandIcon name="data" fallback={<HardDrive size={24} />} />
         }
       ]
     },
@@ -97,7 +98,7 @@ export default function SettingsScreen() {
           title: t('settings.about.title'),
           screen: 'AboutSettings',
           specificScreen: 'AboutScreen',
-          icon: <Info size={24} />
+          icon: <BrandIcon name="about" fallback={<Info size={24} />} />
         }
       ]
     }
@@ -183,10 +184,10 @@ function SettingItem({ title, screen, icon, specificScreen }: SettingItemProps) 
   }
 
   return (
-    <PressableRow onPress={handlePress}>
-      <XStack className="items-center gap-3">
-        {renderIcon()}
-        <YStack>
+    <PressableRow className="min-h-14 rounded-xl py-3" onPress={handlePress}>
+      <XStack className="min-w-0 flex-1 items-center gap-3">
+        <View className="bg-primary/10 rounded-xl p-2">{renderIcon()}</View>
+        <YStack className="min-w-0 flex-1">
           <Text className="font-bold">{title}</Text>
         </YStack>
       </XStack>

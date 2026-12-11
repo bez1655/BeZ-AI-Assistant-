@@ -1,4 +1,7 @@
+import { randomUUID } from 'expo-crypto'
 import { File, Paths } from 'expo-file-system'
+
+import { exportDiagnosticLog, redactLogData, redactLogText } from '@/utils/logPrivacy'
 
 export type LogSourceWithContext = {
   module?: string
@@ -76,24 +79,27 @@ export class LoggerService {
   private processLog(level: LogLevel, message: string, data: any[]): void {
     // --- 1. Console Logging ---
     const consoleLevelNumber = LEVEL_MAP[level]
+    const safeMessage = redactLogText(message)
+    const safeModule = redactLogText(this.module)
 
     if (consoleLevelNumber >= LEVEL_MAP[this.consoleLevel]) {
-      const logMessage = this.module ? `[${this.module}] ${message}` : message
+      const logMessage = safeModule ? `[${safeModule}] ${safeMessage}` : safeMessage
+      const safeData = data.map(redactLogData)
 
       // Use the appropriate console method.
       // In React Native, console.log can handle objects better.
       switch (level) {
         case 'error':
-          console.error(logMessage, ...data)
+          console.error(logMessage, ...safeData)
           break
         case 'warn':
-          console.warn(logMessage, ...data)
+          console.warn(logMessage, ...safeData)
           break
         case 'info':
-          console.info(logMessage, ...data)
+          console.info(logMessage, ...safeData)
           break
         default: // verbose, debug, silly all map to console.log
-          console.log(logMessage, ...data)
+          console.log(logMessage, ...safeData)
           break
       }
     }
@@ -105,20 +111,21 @@ export class LoggerService {
 
     if (consoleLevelNumber >= LEVEL_MAP[this.fileLogLevel] || forceLogToFile) {
       const source: LogSourceWithContext = {
-        module: this.module
+        module: safeModule
       }
 
       if (Object.keys(this.context).length > 0) {
-        source.context = this.context
+        source.context = redactLogData(this.context) as Record<string, unknown>
       }
 
       // Remove the { logToFile: true } object before logging
-      const fileLogData = forceLogToFile ? data.slice(0, -1) : data
+      const fileLogData = (forceLogToFile ? data.slice(0, -1) : data).map(redactLogData)
 
       const logEntry = {
+        privacyVersion: 1,
         timestamp: new Date().toISOString(),
         level,
-        message,
+        message: safeMessage,
         ...source,
         data: fileLogData
       }
@@ -221,6 +228,15 @@ export class LoggerService {
       console.error('[LoggerService] Could not read log file:', e)
       return ''
     }
+  }
+
+  public async prepareLogExport(): Promise<{ uri: string; name: string }> {
+    const source = new File(this.logFilePath)
+    if (!source.exists) throw new Error('No diagnostic log found')
+    const name = `bez-diagnostics-${randomUUID()}.log`
+    const snapshot = new File(Paths.cache, name)
+    snapshot.write(exportDiagnosticLog(await source.text()))
+    return { uri: snapshot.uri, name }
   }
 
   public async clearLogFile(): Promise<void> {

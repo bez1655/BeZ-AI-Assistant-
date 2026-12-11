@@ -23,12 +23,15 @@ export interface KnowledgeExtractResults {
  * @throws
  */
 export const extractInfoFromXML = (text: string): ExtractResults => {
-  // Logger.log('extract text', text)
+  // This is a small internal reply format from a remote model, not an arbitrary XML document.
+  if (text.length > 65_536 || /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(text)) {
+    throw new Error('Unsupported intent-analysis response')
+  }
   const parser = new XMLParser({
+    parseTagValue: false,
     isArray: name => {
       return name === 'question' || name === 'links'
     }
   })
-  // Logger.log('Extracted results:', extractResults)
   return parser.parse(text)
 }

@@ -1,0 +1,89 @@
+name: Android QA APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r run build
+      - run: pnpm typecheck
+      - run: pnpm check:i18n
+      - run: pnpm test:ci
+      - name: Generate Android project
+        run: pnpm exec expo prebuild --platform android --no-install
+      - name: Build standalone QA APK
+        working-directory: android
+        # Expo's generated Gradle defaults cap JVM metaspace below the merged release-lint workload.
+        # Keep release lint enabled and bound parallel workers on GitHub-hosted runners.
+        run: >-
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 --stacktrace
+          '-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8'
+      - name: Verify APK signature and identity
+        shell: bash
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.bez.ai.assistant'"
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          manifest="$("$aapt" dump xmltree "$APK" AndroidManifest.xml)"
+          if grep -Ei 'android:(usesCleartextTraffic|debuggable).*([=]true|0xffffffff)' <<< "$manifest"; then
+            echo "QA APK must not permit global cleartext traffic or debugging" >&2
+            exit 1
+          fi
+          mkdir -p qa-artifacts
+          cp "$APK" qa-artifacts/BeZ-AI-Assistant-QA-arm64.apk
+          (cd qa-artifacts && sha256sum BeZ-AI-Assistant-QA-arm64.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeZ-AI-Assistant-QA
+          path: qa-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stage public Gradle dependency cache
+        if: github.event_name == 'pull_request'
+        run: |
+          src="$HOME/.gradle/caches/modules-2"
+          dst="$RUNNER_TEMP/bez-gradle-dependencies"
+          test -d "$src/files-2.1"
+          mkdir -p "$dst"
+          rsync -rt --exclude='*.lock' --exclude='gc.properties' "$src/" "$dst/"
+      - name: Cache dependencies for this run's emulator job
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/bez-gradle-dependencies
+          key: bez-gradle-modules-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.sha }}
+
+  offline-smoke:
+    needs: build
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/android-smoke.yml

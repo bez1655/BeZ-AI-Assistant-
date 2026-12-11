@@ -10,12 +10,12 @@ interface SendButtonProps {
 export const SendButton: React.FC<SendButtonProps> = ({ onSend }) => {
   return (
     <IconButton
-      icon={<ArrowUp size={22} />}
+      icon={<ArrowUp size={22} color="#FFFFFF" />}
       onPress={onSend}
       style={{
         borderRadius: 99,
-        padding: 3,
-        backgroundColor: '#81df94'
+        padding: 10,
+        backgroundColor: '#4F46E5'
       }}
     />
   )
