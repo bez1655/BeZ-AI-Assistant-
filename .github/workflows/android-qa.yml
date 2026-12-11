@@ -68,3 +68,22 @@ jobs:
           path: qa-artifacts/
           if-no-files-found: error
           retention-days: 7
+      - name: Stage public Gradle dependency cache
+        if: github.event_name == 'pull_request'
+        run: |
+          src="$HOME/.gradle/caches/modules-2"
+          dst="$RUNNER_TEMP/bez-gradle-dependencies"
+          test -d "$src/files-2.1"
+          mkdir -p "$dst"
+          rsync -rt --exclude='*.lock' --exclude='gc.properties' "$src/" "$dst/"
+      - name: Cache dependencies for this run's emulator job
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/bez-gradle-dependencies
+          key: bez-gradle-modules-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.sha }}
+
+  offline-smoke:
+    needs: build
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/android-smoke.yml
