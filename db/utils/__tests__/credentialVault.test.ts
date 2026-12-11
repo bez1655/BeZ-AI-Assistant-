@@ -23,6 +23,16 @@ describe('CredentialVault', () => {
     expect(vault.resolveSync(ref)).toBe('synthetic-key')
   })
 
+  it('stores the MCP header object as a protected reference and preserves legacy header JSON readability', async () => {
+    const { vault } = fixture()
+    const headers = { Authorization: 'Bearer synthetic-token', 'X-Example': 'test' }
+    const encoded = JSON.stringify(headers)
+    const reference = await vault.stage(encoded)
+    expect(reference).not.toContain('synthetic-token')
+    expect(JSON.parse(vault.resolveSync(reference)!)).toEqual(headers)
+    expect(vault.resolveSync(encoded)).toBe(encoded)
+  })
+
   it('keeps empty fields and old format readable without writing to the vault', async () => {
     const { port, vault } = fixture()
     expect(await vault.stage('')).toBe('')
