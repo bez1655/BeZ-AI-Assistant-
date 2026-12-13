@@ -2,7 +2,15 @@
 # Called only from the Android QA reusable job with this run's Gradle cache.
 set -euo pipefail
 
+sdk=${ANDROID_HOME:?Missing Android SDK root}
+ndk="$sdk/ndk/27.0.12077973"
+test -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang"
+grep -Eq '^Pkg\.Revision[[:blank:]]*=[[:blank:]]*27\.0\.12077973[[:blank:]]*$' "$ndk/source.properties"
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
 args=(
+  --init-script "$script_dir/android-emulator-ndk.init.gradle"
+  "-PbezOfflineNdkPath=$ndk"
   :app:assembleRelease
   -PreactNativeArchitectures=x86_64
   --no-daemon

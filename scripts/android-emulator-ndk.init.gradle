@@ -1,0 +1,17 @@
+// Used by the x86 emulator job only. Bind the official, preinstalled NDK even when
+// AGP cannot discover it from the available SDK metadata in offline mode.
+def offlineNdk = gradle.startParameter.projectProperties.get('bezOfflineNdkPath')
+if (!offlineNdk) {
+    throw new GradleException('Missing verified NDK path for offline emulator build')
+}
+
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library'].each { id ->
+        project.pluginManager.withPlugin(id) {
+            def components = project.extensions.getByName('androidComponents')
+            components.finalizeDsl { dsl ->
+                dsl.ndkPath = offlineNdk
+            }
+        }
+    }
+}
