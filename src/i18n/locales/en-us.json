@@ -865,6 +865,26 @@
           "model_empty": "Model cannot be empty.",
           "title": "Model check failed"
         },
+        "connection": {
+          "account": "Sign in on the provider website or enter an API key. The provider may charge for model usage.",
+          "account_requires_official_host": "Account sign-in requires the official API address and an empty API-key field.",
+          "account_unconfigured": "Account sign-in is not configured in this build. You can connect with a token from your provider dashboard.",
+          "backend_account": "Account sign-in requires a dedicated server integration and is not enabled. Do not enter your website password or session token.",
+          "built_in": "No additional credentials are required.",
+          "cloud": "Use credentials from your cloud project and configure the endpoint below.",
+          "endpoint": "Enter your server address. Add a token only if that server requires one.",
+          "hf_browser": "Open Hugging Face",
+          "hf_code": "Code to enter in your browser: {{code}}",
+          "hf_confirm": "Check authorization",
+          "hf_error": "Could not authorize. Start again or use an inference token.",
+          "hf_pending": "Authorization is still pending. Confirm in your browser, then check again.",
+          "hf_start": "Sign in to Hugging Face",
+          "host_change": "Clear the current provider key before changing the API address.",
+          "manual": "Sign in to the provider dashboard, create an API key, then enter it below.",
+          "open_console": "Open provider dashboard",
+          "open_keys": "Open API keys",
+          "title": "Connection"
+        },
         "delete": {
           "content": "Are you sure you want to delete this provider?",
           "title": "Delete Provider"
@@ -878,6 +898,14 @@
         },
         "not_found": "Provider not found",
         "not_found_message": "There is an error navigate to the provider page.",
+        "openrouter_login": {
+          "code": "One-time authorization code",
+          "confirm": "Connect account",
+          "error": "Could not complete authorization. Start again. If you already approved access, check your OpenRouter keys.",
+          "hint": "Open your provider in the browser, then paste its one-time code here. Usage is charged to your OpenRouter account.",
+          "host_change": "Remove the current OpenRouter key before changing the API address.",
+          "start": "Sign in to OpenRouter"
+        },
         "provider_deleted": "Provider deleted",
         "search": "Search Providers...",
         "title": "Model Provider"

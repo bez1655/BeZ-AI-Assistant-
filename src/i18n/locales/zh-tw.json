@@ -865,6 +865,26 @@
           "model_empty": "模型不能為空",
           "title": "模型檢查失敗"
         },
+        "connection": {
+          "account": "在服務商網站登入或輸入 API 金鑰。使用模型可能產生費用。",
+          "account_requires_official_host": "帳戶登入需要官方 API 位址，且 API 金鑰欄必須留空。",
+          "account_unconfigured": "此版本尚未設定帳戶登入。可使用控制台核發的權杖。",
+          "backend_account": "帳戶登入需要專用伺服器。請勿輸入網站密碼或工作階段權杖。",
+          "built_in": "不需要其他憑證。",
+          "cloud": "請使用雲端專案憑證，並設定下方的 API 位址。",
+          "endpoint": "輸入伺服器位址，僅在伺服器要求時提供權杖。",
+          "hf_browser": "開啟 Hugging Face",
+          "hf_code": "在瀏覽器輸入代碼：{{code}}",
+          "hf_confirm": "檢查授權",
+          "hf_error": "授權失敗。請重新開始或使用推論權杖。",
+          "hf_pending": "請在瀏覽器確認授權，再重新檢查。",
+          "hf_start": "登入 Hugging Face",
+          "host_change": "請先清除現有金鑰，再修改 API 位址。",
+          "manual": "在服務商控制台建立 API 金鑰，再將它貼到下方。",
+          "open_console": "開啟控制台",
+          "open_keys": "開啟 API 金鑰頁面",
+          "title": "連線"
+        },
         "delete": {
           "content": "您確定要刪除這個提供者嗎？",
           "title": "刪除提供者"
@@ -878,6 +898,14 @@
         },
         "not_found": "找不到提供商",
         "not_found_message": "導航到提供商頁面時發生錯誤",
+        "openrouter_login": {
+          "code": "一次性授權碼",
+          "confirm": "連結帳戶",
+          "error": "無法完成授權，請重新開始。如果已同意授權，請檢查 OpenRouter 金鑰。",
+          "hint": "在瀏覽器中登入，再將一次性授權碼貼到這裡。使用費用由你的 OpenRouter 帳戶支付。",
+          "host_change": "更改 API 位址前，請先移除目前的 OpenRouter 金鑰。",
+          "start": "登入 OpenRouter"
+        },
         "provider_deleted": "提供者已刪除",
         "search": "搜尋提供者...",
         "title": "模型提供者"
