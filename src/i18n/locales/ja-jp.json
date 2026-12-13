@@ -821,6 +821,14 @@
         "title": "個人設定"
       },
       "provider": {
+        "openrouter_login": {
+          "hint": "ブラウザでログインし、ワンタイムコードをここに貼り付けてください。利用料金は OpenRouter アカウントに請求されます。",
+          "start": "OpenRouter にログイン",
+          "code": "ワンタイム認証コード",
+          "confirm": "アカウントを接続",
+          "error": "認証を完了できませんでした。もう一度開始してください。すでに許可した場合は OpenRouter のキーを確認してください。",
+          "host_change": "API アドレスを変更する前に、現在の OpenRouter キーを削除してください。"
+        },
         "add": {
           "name": {
             "label": "プロバイダー名",

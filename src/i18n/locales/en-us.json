@@ -821,6 +821,14 @@
         "title": "Personal Settings"
       },
       "provider": {
+        "openrouter_login": {
+          "hint": "Open your provider in the browser, then paste its one-time code here. Usage is charged to your OpenRouter account.",
+          "start": "Sign in to OpenRouter",
+          "code": "One-time authorization code",
+          "confirm": "Connect account",
+          "error": "Could not complete authorization. Start again. If you already approved access, check your OpenRouter keys.",
+          "host_change": "Remove the current OpenRouter key before changing the API address."
+        },
         "add": {
           "name": {
             "label": "Provider Name",

@@ -30,6 +30,11 @@ import { providerDatabase } from '@database'
 
 import { CHERRYAI_PROVIDER } from '@/config/providers'
 import { loggerService } from '@/services/LoggerService'
+import {
+  canConnectOpenRouter,
+  OPENROUTER_LOGIN_HOST,
+  reusesOpenRouterKeyAtDifferentHost
+} from '@/services/providers/openRouterLogin'
 import type { Assistant, Model, Provider } from '@/types/assistant'
 
 import { getDefaultModel } from './AssistantService'
@@ -384,15 +389,22 @@ export class ProviderService {
    * @param providerId - The provider ID to update
    * @param updates - Partial provider data to update
    */
-  public async updateProvider(providerId: string, updates: Partial<Omit<Provider, 'id'>>): Promise<void> {
+  public async updateProvider(
+    providerId: string,
+    updates: Partial<Omit<Provider, 'id'>>,
+    accountLogin = false
+  ): Promise<void> {
     // Wait for any ongoing update to the same provider
     const previousUpdate = this.updateQueue.get(providerId)
-    if (previousUpdate) {
-      await previousUpdate
+    // Several callers can wait on the same update. Recheck the queue before proceeding.
+    let pending = previousUpdate
+    while (pending) {
+      await pending
+      pending = this.updateQueue.get(providerId)
     }
 
     // Execute current update
-    const currentUpdate = this.performProviderUpdate(providerId, updates)
+    const currentUpdate = this.performProviderUpdate(providerId, updates, accountLogin)
     this.updateQueue.set(providerId, currentUpdate)
 
     try {
@@ -403,6 +415,10 @@ export class ProviderService {
         this.updateQueue.delete(providerId)
       }
     }
+  }
+
+  public async connectOpenRouterAccount(apiKey: string): Promise<void> {
+    await this.updateProvider('openrouter', { apiKey, apiHost: OPENROUTER_LOGIN_HOST, enabled: true }, true)
   }
 
   /**
@@ -791,7 +807,11 @@ export class ProviderService {
   /**
    * Perform optimistic provider update with rollback on failure
    */
-  private async performProviderUpdate(providerId: string, updates: Partial<Omit<Provider, 'id'>>): Promise<void> {
+  private async performProviderUpdate(
+    providerId: string,
+    updates: Partial<Omit<Provider, 'id'>>,
+    accountLogin: boolean
+  ): Promise<void> {
     // Save old data for rollback
     const oldDefaultProvider = this.defaultProviderCache?.id === providerId ? { ...this.defaultProviderCache } : null
     const oldLRUProvider = this.providerCache.get(providerId) ? { ...this.providerCache.get(providerId)! } : null
@@ -817,11 +837,19 @@ export class ProviderService {
         currentProviderData = provider
       }
 
+      if (accountLogin && !canConnectOpenRouter(currentProviderData)) {
+        throw new Error('OpenRouter settings changed during authorization')
+      }
+
       // Prepare updated provider
       const updatedProvider: Provider = {
         ...currentProviderData,
         ...updates,
         id: providerId
+      }
+
+      if (reusesOpenRouterKeyAtDifferentHost(currentProviderData, updatedProvider)) {
+        throw new Error('Clear the OpenRouter credential before changing its API host')
       }
 
       // Optimistic update: update all caches

@@ -821,6 +821,14 @@
         "title": "個人設定"
       },
       "provider": {
+        "openrouter_login": {
+          "hint": "在瀏覽器中登入，再將一次性授權碼貼到這裡。使用費用由你的 OpenRouter 帳戶支付。",
+          "start": "登入 OpenRouter",
+          "code": "一次性授權碼",
+          "confirm": "連結帳戶",
+          "error": "無法完成授權，請重新開始。如果已同意授權，請檢查 OpenRouter 金鑰。",
+          "host_change": "更改 API 位址前，請先移除目前的 OpenRouter 金鑰。"
+        },
         "add": {
           "name": {
             "label": "提供者名稱",

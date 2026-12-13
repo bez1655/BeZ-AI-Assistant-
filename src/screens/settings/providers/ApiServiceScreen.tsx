@@ -3,7 +3,7 @@ import { useRoute } from '@react-navigation/native'
 import { Button, Spinner } from 'heroui-native'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator } from 'react-native'
+import { ActivityIndicator, ScrollView } from 'react-native'
 
 import {
   Container,
@@ -21,7 +21,10 @@ import { Eye, EyeOff, ShieldCheck, XCircle } from '@/componentsV2/icons/LucideIc
 import { PROVIDER_URLS } from '@/config/providers'
 import { useProvider } from '@/hooks/useProviders'
 import type { ProvidersStackParamList } from '@/navigators/settings/ProvidersStackNavigator'
+import { canConnectOpenRouter, reusesOpenRouterKeyAtDifferentHost } from '@/services/providers/openRouterLogin'
 import type { ApiStatus } from '@/types/assistant'
+
+import { OpenRouterAccountLogin } from './OpenRouterAccountLogin'
 
 type ProviderSettingsRouteProp = RouteProp<ProvidersStackParamList, 'ApiServiceScreen'>
 
@@ -73,6 +76,8 @@ export default function ApiServiceScreen() {
 
   const hasChanges = apiKey !== (provider.apiKey || '') || apiHost !== (provider.apiHost || '')
 
+  const blockedHostChange = reusesOpenRouterKeyAtDifferentHost(provider, { apiHost: apiHost.trim(), apiKey })
+
   const handleProviderCheck = () => {
     presentProviderCheckSheet(provider, setCheckApiStatus)
   }
@@ -98,83 +103,89 @@ export default function ApiServiceScreen() {
   return (
     <SafeAreaContainer className="flex-1">
       <HeaderBar title={t('settings.provider.api_service')} />
-      <Container>
-        {/* API Key 配置 */}
-        <YStack className="gap-2">
-          <XStack className="items-center justify-between">
-            <GroupTitle>{t('settings.provider.api_key.label')}</GroupTitle>
-            <Button
-              pressableFeedbackVariant="ripple"
-              size="sm"
-              isIconOnly
-              variant="ghost"
-              isDisabled={hasChanges || isSaving}
-              onPress={handleProviderCheck}>
-              <Button.Label>
-                {checkApiStatus === 'idle' && <ShieldCheck size={16} />}
-                {checkApiStatus === 'error' && <XCircle size={16} />}
-                {checkApiStatus === 'processing' && <Spinner size="sm" />}
-                {checkApiStatus === 'success' && <ShieldCheck size={16} className="primary-text" />}
-              </Button.Label>
-            </Button>
-          </XStack>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <Container>
+          {canConnectOpenRouter(provider) && <OpenRouterAccountLogin disabled={hasChanges || isSaving} />}
+          {/* API Key 配置 */}
+          <YStack className="gap-2">
+            <XStack className="items-center justify-between">
+              <GroupTitle>{t('settings.provider.api_key.label')}</GroupTitle>
+              <Button
+                pressableFeedbackVariant="ripple"
+                size="sm"
+                isIconOnly
+                variant="ghost"
+                isDisabled={hasChanges || isSaving}
+                onPress={handleProviderCheck}>
+                <Button.Label>
+                  {checkApiStatus === 'idle' && <ShieldCheck size={16} />}
+                  {checkApiStatus === 'error' && <XCircle size={16} />}
+                  {checkApiStatus === 'processing' && <Spinner size="sm" />}
+                  {checkApiStatus === 'success' && <ShieldCheck size={16} className="primary-text" />}
+                </Button.Label>
+              </Button>
+            </XStack>
 
-          <XStack className="relative gap-2">
-            <TextField className="flex-1">
+            <XStack className="relative gap-2">
+              <TextField className="flex-1">
+                <TextField.Input
+                  className="h-12 pr-0"
+                  value={apiKey}
+                  secureTextEntry={!showApiKey}
+                  placeholder={t('settings.provider.api_key.placeholder')}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!isSaving}
+                  onChangeText={setApiKey}>
+                  <TextField.InputEndContent>
+                    <Button
+                      pressableFeedbackVariant="ripple"
+                      size="sm"
+                      variant="ghost"
+                      isIconOnly
+                      onPress={toggleApiKeyVisibility}>
+                      <Button.Label>
+                        {showApiKey ? <EyeOff className="text-foreground" size={16} /> : <Eye size={16} />}
+                      </Button.Label>
+                    </Button>
+                  </TextField.InputEndContent>
+                </TextField.Input>
+              </TextField>
+            </XStack>
+
+            <XStack className="flex-wrap items-center justify-between gap-2 px-3">
+              <Text className="text-foreground-secondary text-xs">{t('settings.provider.api_key.tip')}</Text>
+              <ExternalLink href={apiKeyWebsite} content={t('settings.provider.api_key.get')} />
+            </XStack>
+          </YStack>
+
+          {/* API Host 配置 */}
+          <YStack className="gap-2">
+            <XStack className="items-center justify-between pr-3">
+              <GroupTitle>{t('settings.provider.api_host.label')}</GroupTitle>
+            </XStack>
+            <TextField>
               <TextField.Input
-                className="h-12 pr-0"
-                value={apiKey}
-                secureTextEntry={!showApiKey}
-                placeholder={t('settings.provider.api_key.placeholder')}
+                className="h-12"
+                placeholder={t('settings.provider.api_host.placeholder')}
+                value={apiHost}
                 autoCapitalize="none"
                 autoCorrect={false}
+                keyboardType="url"
                 editable={!isSaving}
-                onChangeText={setApiKey}>
-                <TextField.InputEndContent>
-                  <Button
-                    pressableFeedbackVariant="ripple"
-                    size="sm"
-                    variant="ghost"
-                    isIconOnly
-                    onPress={toggleApiKeyVisibility}>
-                    <Button.Label>
-                      {showApiKey ? <EyeOff className="text-foreground" size={16} /> : <Eye size={16} />}
-                    </Button.Label>
-                  </Button>
-                </TextField.InputEndContent>
-              </TextField.Input>
+                onChangeText={setApiHost}
+              />
             </TextField>
-          </XStack>
-
-          <XStack className="flex-wrap items-center justify-between gap-2 px-3">
-            <Text className="text-foreground-secondary text-xs">{t('settings.provider.api_key.tip')}</Text>
-            <ExternalLink href={apiKeyWebsite} content={t('settings.provider.api_key.get')} />
-          </XStack>
-        </YStack>
-
-        {/* API Host 配置 */}
-        <YStack className="gap-2">
-          <XStack className="items-center justify-between pr-3">
-            <GroupTitle>{t('settings.provider.api_host.label')}</GroupTitle>
-          </XStack>
-          <TextField>
-            <TextField.Input
-              className="h-12"
-              placeholder={t('settings.provider.api_host.placeholder')}
-              value={apiHost}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              editable={!isSaving}
-              onChangeText={setApiHost}
-            />
-          </TextField>
-        </YStack>
-        {saveError && <Text className="text-red-500">{t('common.error_occurred')}</Text>}
-        <Button isDisabled={!hasChanges || isSaving} onPress={saveConfig}>
-          <Button.Label>{isSaving ? t('common.loading') : t('common.save')}</Button.Label>
-        </Button>
-      </Container>
+          </YStack>
+          {saveError && <Text className="text-red-500">{t('common.error_occurred')}</Text>}
+          {blockedHostChange && (
+            <Text className="text-red-500">{t('settings.provider.openrouter_login.host_change')}</Text>
+          )}
+          <Button isDisabled={!hasChanges || isSaving || blockedHostChange} onPress={saveConfig}>
+            <Button.Label>{isSaving ? t('common.loading') : t('common.save')}</Button.Label>
+          </Button>
+        </Container>
+      </ScrollView>
     </SafeAreaContainer>
   )
 }
