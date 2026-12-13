@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native'
 import { Button } from 'heroui-native'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import FastSquircleView from 'react-native-fast-squircle'
 
 import { Image, SafeAreaContainer, YStack } from '@/componentsV2'
@@ -41,47 +41,49 @@ export default function WelcomeScreen() {
 
   return (
     <>
-      <SafeAreaContainer style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 0 }}>
-        <View className="flex-1 items-center justify-center gap-5">
-          <FastSquircleView
-            style={{
-              width: 176,
-              height: 176,
-              borderRadius: 35,
-              overflow: 'hidden'
-            }}
-            cornerSmoothing={0.6}>
-            <Image className="h-full w-full" source={require('@/assets/images/favicon.png')} />
-          </FastSquircleView>
-          <View className="items-center justify-center px-4">
-            <View className="flex-row flex-wrap items-center justify-center">
-              <WelcomeTitle className="text-center text-2xl font-bold" />
-              <View className="bg-primary-text ml-2 h-7 w-7 rounded-full" />
+      <SafeAreaContainer style={{ flex: 1, paddingBottom: 0 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+          <View className="flex-1 items-center justify-center gap-5 px-6 py-8">
+            <FastSquircleView
+              style={{
+                width: 176,
+                height: 176,
+                borderRadius: 35,
+                overflow: 'hidden'
+              }}
+              cornerSmoothing={0.6}>
+              <Image className="h-full w-full" source={require('@/assets/images/favicon.png')} />
+            </FastSquircleView>
+            <View className="items-center justify-center px-4">
+              <View className="flex-row flex-wrap items-center justify-center">
+                <WelcomeTitle className="text-center text-2xl font-bold" />
+              </View>
             </View>
           </View>
-        </View>
-        {/* register and login*/}
-        <View className="bg-card h-1/4 w-full items-center justify-center">
-          <YStack className="flex-1 items-center justify-center gap-5">
-            <Button
-              pressableFeedbackVariant="ripple"
-              className="w-3/4 rounded-lg"
-              variant="secondary"
-              onPress={handleImportData}>
-              <Button.Label className="text-foreground w-full text-center text-lg">
-                {t('common.import_from_cherry_studio')}
-              </Button.Label>
-            </Button>
+          <View className="bg-card w-full items-center justify-center p-6">
+            <YStack className="w-full items-center justify-center gap-4">
+              <Button
+                pressableFeedbackVariant="ripple"
+                className="min-h-12 w-full rounded-xl px-4 py-3"
+                variant="secondary"
+                onPress={handleImportData}>
+                <Button.Label className="text-foreground w-full text-center text-base">
+                  {t('common.import_from_cherry_studio')}
+                </Button.Label>
+              </Button>
 
-            <Button
-              pressableFeedbackVariant="ripple"
-              className="w-3/4 rounded-lg"
-              variant="secondary"
-              onPress={handleStart}>
-              <Button.Label className="text-foreground w-full text-center text-lg">{t('common.start')}</Button.Label>
-            </Button>
-          </YStack>
-        </View>
+              <Button
+                pressableFeedbackVariant="ripple"
+                className="min-h-12 w-full rounded-xl px-4 py-3"
+                variant="secondary"
+                onPress={handleStart}>
+                <Button.Label className="text-foreground w-full text-center text-base">
+                  {t('common.start')}
+                </Button.Label>
+              </Button>
+            </YStack>
+          </View>
+        </ScrollView>
       </SafeAreaContainer>
     </>
   )

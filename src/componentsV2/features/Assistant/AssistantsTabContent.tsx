@@ -1,6 +1,7 @@
 import { LegendList } from '@legendapp/list'
 import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import Text from '@/componentsV2/base/Text'
@@ -16,9 +17,11 @@ interface AssistantsTabProps {
   estimatedItemSize?: number
 }
 
-const AssistantsTabContent: React.FC<AssistantsTabProps> = ({ assistants, onAssistantPress, numColumns = 2 }) => {
+const AssistantsTabContent: React.FC<AssistantsTabProps> = ({ assistants, onAssistantPress, numColumns }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const { width, fontScale } = useWindowDimensions()
+  const columns = numColumns ?? (fontScale > 1.2 || width < 360 ? 1 : width >= 800 ? 3 : 2)
 
   const renderItem = useCallback(
     ({ item }: { item: Assistant }) => <AssistantItemCard assistant={item} onAssistantPress={onAssistantPress} />,
@@ -38,7 +41,8 @@ const AssistantsTabContent: React.FC<AssistantsTabProps> = ({ assistants, onAssi
       <LegendList
         data={assistants}
         renderItem={renderItem}
-        numColumns={numColumns}
+        key={columns}
+        numColumns={columns}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         recycleItems

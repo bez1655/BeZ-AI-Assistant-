@@ -1,133 +1,50 @@
-# 🍒 Welcome to Cherry Studio App
+# BeZ AI Assistant
 
-English | [中文](./README-zh.md)
+Русскоязычный мобильный ИИ-клиент для Android и iOS на базе [Cherry Studio App](https://github.com/CherryHQ/cherry-studio-app). Лицензия и авторство исходного проекта сохранены: [LICENSE](./LICENSE).
 
-🍒 Cherry Studio App —— The official mobile version of Cherry Studio, bringing powerful LLMs (Large Language Models) interaction to your iOS and Android devices.
+## Возможности
 
-🌟 **Support the Project:** [Sponsor](https://github.com/CherryHQ/cherry-studio/blob/main/docs/zh/guides/sponsor.md) | Give the repo a Star!
+- Работа с несколькими поставщиками ИИ-моделей, включая OpenAI, Gemini и Anthropic.
+- Диалоги, ассистенты, поиск по истории, импорт и перенос данных.
+- MCP и инструменты, светлая и тёмная темы.
+- Русский язык и тёмная тема по умолчанию для новых установок.
 
-## ✨ Key Features
+## Локальная разработка
 
-- **Multi-LLM Provider Support**: (Gradually integrating) OpenAI, Gemini, Anthropic, and more.
-- **AI Assistants & Conversations**: Access preset assistants and engage in smooth multi-model conversations.
-- **Mobile Optimized**: Designed specifically for iOS/Android with light/dark theme support.
-- **Core Tools**: Conversation management, history search, data migration.
-
-## 🛠️ Tech Stack
-
-- **Framework**: Expo React Native
-- **Package Manager**: Pnpm
-- **UI**: Tamagui
-- **Routing**: React Navigation
-- **State Management**: Redux Toolkit
-
-## 🚀 Development
-
-> Related development documentation is in the docs folder
-
-1. **Clone the repository**
-
-   ```bash
-    git clone https://github.com/CherryHQ/cherry-studio-app.git
-   ```
-
-2. **Enter the directory**
-
-   ```bash
-    cd cherry-studio-app
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-    pnpm install
-   ```
-
-4. **Generate database**
+Требования: Node.js 20, pnpm 10.26.2, Android SDK 35 / JDK 17 для Android, Xcode для iOS.
 
 ```bash
-npx drizzle-kit generate
-```
-
-5. **Build the MCP Streamable Http**
-
-```bash
-cd packages/react-native-streamable-http
-npm install
-npm run build
-```
-
-6. **Start the application**
-
-iOS:
-
-```bash
-npx expo prebuild -p ios
-
-cd ios # Add self-signed certificate
-
-npx expo run:ios -d
+git clone https://github.com/bez1655/BeZ-AI-Assistant-.git
+cd BeZ-AI-Assistant-
+corepack enable
+pnpm install --frozen-lockfile
+pnpm -r run build
+pnpm typecheck
+pnpm check:i18n
+pnpm test:ci
 ```
 
 Android:
 
 ```bash
-npx expo prebuild -p android
-
-cd android # Add Android SDK path to local.properties
-
-npx expo run:android -d
+pnpm exec expo prebuild --platform android --no-install
+pnpm exec expo run:android
 ```
 
-### Android SDK Setup
-
-#### For windows users:
-
-```
-sdk.dir=C:\\Users\\UserName\\AppData\\Local\\Android\\sdk
-```
-
-or (for newer versions of Android Studio / IntelliJ IDEA):
-
-```
-sdk.dir=C\:\\Users\\USERNAME\\AppData\\Local\\Android\\sdk
-```
-
-Where USERNAME your PC user name. Also, make sure the folder is sdk or Sdk.
-
-Example:
-
-```
-sdk.dir=C:\\Users\\USERNAME\\AppData\\Local\\Android\\sdk
-```
-
-or:
-
-```
-sdk.dir=C\:\\Users\\USERNAME\\AppData\\Local\\Android\\Sdk
-```
-
-#### For Mac users:
-
-```
-sdk.dir = /Users/USERNAME/Library/Android/sdk
-```
-
-Where USERNAME is your OSX username.
-
-You can also use environment variables in your path, for example:
+iOS (macOS):
 
 ```bash
-export ANDROID_HOME=/Users/$(whoami)/Library/Android/sdk
-export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/tools"
+pnpm exec expo prebuild --platform ios
+pnpm exec expo run:ios
 ```
 
-#### For Linux (Ubuntu) users:
+Используйте development build и реальные устройства или эмуляторы, не Expo Go: проект содержит нативные модули.
 
-```
-sdk.dir = /home/USERNAME/Android/Sdk
-```
+## Сборка и выпуск
 
-Where USERNAME is your Linux username.
+- Android/iOS ID: `com.bez.ai.assistant`; URL-схема: `bez-ai`.
+- OTA отключено до подключения собственного EAS.
+- QA APK собирается отдельным workflow без EAS; production-выпуск требует собственных credentials и проверок.
+- Старые установки Cherry Studio не обновляются поверх нового приложения. Для переноса используйте совместимую резервную копию.
 
-> Please use physical devices or simulators for development, do not use Expo Go
+Подробности: [этапы разработки и QA](./docs/BEZ-FOUNDATION.md).

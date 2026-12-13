@@ -55,8 +55,7 @@ export default function BasicDataSettingsScreen() {
   const [isBackup, setIsBackup] = useState(false)
   const [cacheSize, setCacheSize] = useState<string>('--')
   const { isModalOpen, restoreSteps, overallStatus, startRestore, closeModal } = useRestore({
-    stepConfigs: DEFAULT_RESTORE_STEPS,
-    clearBeforeRestore: true
+    stepConfigs: DEFAULT_RESTORE_STEPS
   })
 
   const handleRestoreClose = () => {
@@ -85,12 +84,12 @@ export default function BasicDataSettingsScreen() {
     try {
       setIsBackup(true)
       const backupUri = await backup()
-      setIsBackup(false)
-
       const fileName = backupUri.split('/').pop() || `cherry-studio.${Date.now()}.zip`
       await saveFileToFolder(backupUri, fileName, 'application/zip')
     } catch (error) {
       logger.error('handleBackup', error as Error)
+    } finally {
+      setIsBackup(false)
     }
   }
 
@@ -202,20 +201,20 @@ export default function BasicDataSettingsScreen() {
 
   const handleOpenAppLogs = async () => {
     try {
-      const logPath = Paths.join(Paths.document.uri, 'app.log')
-      const result = await saveFileToFolder(logPath, 'app.log', 'text/plain')
+      const log = await loggerService.prepareLogExport()
+      const result = await saveFileToFolder(log.uri, log.name, 'text/plain')
 
       if (!result.success && result.message !== 'cancelled') {
         presentDialog('info', {
           title: t('settings.data.app_logs'),
-          content: `${t('settings.data.log_location')}: ${Paths.join(Paths.document.uri, 'app.log')}`
+          content: t('common.error')
         })
       }
     } catch (error) {
       logger.error('handleOpenAppLogs', error as Error)
       presentDialog('info', {
         title: t('settings.data.app_logs'),
-        content: `${t('settings.data.log_location')}: ${Paths.join(Paths.document.uri, 'app.log')}`
+        content: t('common.error')
       })
     }
   }
@@ -226,6 +225,8 @@ export default function BasicDataSettingsScreen() {
       items: [
         {
           title: t('settings.data.backup'),
+          subtitle: t('settings.data.backup_privacy'),
+          disabled: isBackup,
           icon: <Save size={24} />,
           onPress: handleBackup
         },

@@ -44,14 +44,14 @@ export const MessageTextField: React.FC = () => {
               onContentSizeChange={handleContentSizeChange}
               multiline
               numberOfLines={10}
-              selectionColor="#2563eb"
+              selectionColor="#6366F1"
               style={{
                 maxHeight: MAX_INPUT_HEIGHT,
                 minHeight: MIN_INPUT_HEIGHT,
-                fontSize: 20,
-                lineHeight: 26,
+                fontSize: 16,
+                lineHeight: 23,
                 paddingVertical: 8,
-                textAlignVertical: 'center'
+                textAlignVertical: 'top'
               }}
               animation={{
                 backgroundColor: {

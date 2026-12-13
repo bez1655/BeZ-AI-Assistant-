@@ -8,7 +8,7 @@ export default function androidThemeColorPlugin(config) {
       const hasColorControlActivated = appTheme.item.some((item: any) => item.$.name === 'colorControlActivated')
       if (!hasColorControlActivated) {
         appTheme.item.push({
-          _: '#02b86b',
+          _: '#6366F1',
           $: { name: 'colorControlActivated' }
         })
       }

@@ -7,8 +7,16 @@ import { db } from '..'
 import { transformDbToProvider, transformProviderToDb } from '../mappers'
 import { providers } from '../schema'
 import { buildExcludedSet } from '../utils/buildExcludedSet'
+import { credentialVault } from '../utils/nativeCredentialVault'
 
 const logger = loggerService.withContext('DataBase Providers')
+
+function readCredentialFields(row: typeof providers.$inferSelect): Provider {
+  return transformDbToProvider({
+    ...row,
+    api_key: credentialVault.resolveSync(row.api_key) ?? ''
+  })
+}
 
 /**
  * 批量插入或更新 LLM 提供商配置
@@ -16,11 +24,21 @@ const logger = loggerService.withContext('DataBase Providers')
  * @param providersToUpsert - 待插入或更新的提供商数组
  * @throws 当数据库操作失败时抛出错误
  */
-export async function upsertProviders(providersToUpsert: Provider[]) {
+export async function upsertProviders(providersToUpsert: Provider[], options?: { preserveExisting?: boolean }) {
   if (providersToUpsert.length === 0) return
 
   try {
-    const dbRecords = providersToUpsert.map(transformProviderToDb)
+    const dbRecords = await Promise.all(
+      providersToUpsert.map(async provider => ({
+        ...transformProviderToDb(provider),
+        api_key: await credentialVault.stage(provider.apiKey)
+      }))
+    )
+
+    if (options?.preserveExisting) {
+      await db.insert(providers).values(dbRecords).onConflictDoNothing({ target: providers.id })
+      return
+    }
 
     await db.transaction(async tx => {
       const updateFields = buildExcludedSet(dbRecords[0])
@@ -64,7 +82,7 @@ export async function getProviderById(providerId: string): Promise<Provider | un
       return undefined
     }
 
-    return transformDbToProvider(result[0])
+    return readCredentialFields(result[0])
   } catch (error) {
     logger.error('Error in getProviderById:', error)
     throw error
@@ -84,7 +102,7 @@ export async function getAllProviders(): Promise<Provider[]> {
       return []
     }
 
-    return result.map(transformDbToProvider)
+    return result.map(readCredentialFields)
   } catch (error) {
     logger.error('Error in getAllProviders:', error)
     throw error
@@ -106,7 +124,7 @@ export function getProviderByIdSync(providerId: string): Provider | undefined {
       return undefined
     }
 
-    return transformDbToProvider(result)
+    return readCredentialFields(result)
   } catch (error) {
     logger.error('Error in getProviderById:', error)
     throw error

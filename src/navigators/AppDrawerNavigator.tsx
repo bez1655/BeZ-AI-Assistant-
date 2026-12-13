@@ -5,12 +5,12 @@ import type { DrawerNavigationOptions } from '@react-navigation/drawer'
 import { createDrawerNavigator } from '@react-navigation/drawer'
 import { getFocusedRouteNameFromRoute, type RouteProp } from '@react-navigation/native'
 import React from 'react'
+import { useWindowDimensions } from 'react-native'
 
 import CustomDrawerContent from '@/componentsV2/features/Menu/CustomDrawerContent'
 import AssistantMarketStackNavigator from '@/navigators/AssistantMarketStackNavigator'
 import AssistantStackNavigator from '@/navigators/AssistantStackNavigator'
 import HomeStackNavigator from '@/navigators/HomeStackNavigator'
-import { Width } from '@/utils/device'
 
 import McpStackNavigator from './McpStackNavigator'
 
@@ -30,9 +30,6 @@ const SETTINGS_ROUTES = new Set([
 const MCP_NESTED_ROUTES = new Set(['McpMarketScreen', 'McpDetailScreen'])
 
 const screenOptions: DrawerNavigationOptions = {
-  drawerStyle: {
-    width: Width * 0.8
-  },
   swipeEnabled: true,
   drawerType: 'slide',
   keyboardDismissMode: 'none'
@@ -73,8 +70,14 @@ const getMcpScreenOptions = ({
 }
 
 export default function AppDrawerNavigator() {
+  const { width } = useWindowDimensions()
+  const adaptiveOptions: DrawerNavigationOptions = {
+    ...screenOptions,
+    drawerStyle: { width: Math.min(width * 0.86, 380) }
+  }
+
   return (
-    <Drawer.Navigator drawerContent={props => <CustomDrawerContent {...props} />} screenOptions={screenOptions}>
+    <Drawer.Navigator drawerContent={props => <CustomDrawerContent {...props} />} screenOptions={adaptiveOptions}>
       {/* Main grouped navigators */}
       <Drawer.Screen name="Home" options={getHomeScreenOptions} component={HomeStackNavigator} />
       <Drawer.Screen name="Assistant" options={options} component={AssistantStackNavigator} />

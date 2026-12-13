@@ -36,6 +36,8 @@ export default function ApiServiceScreen() {
   const [checkApiStatus, setCheckApiStatus] = useState<ApiStatus>('idle')
   const [apiKey, setApiKey] = useState(provider?.apiKey || '')
   const [apiHost, setApiHost] = useState(provider?.apiHost || '')
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
 
   // 当 provider 改变时更新本地状态
   useEffect(() => {
@@ -43,6 +45,8 @@ export default function ApiServiceScreen() {
       setApiKey(provider.apiKey || '')
       setApiHost(provider.apiHost || '')
     }
+    setShowApiKey(false)
+    setCheckApiStatus('idle')
   }, [provider])
 
   const webSearchProviderConfig = provider?.id ? PROVIDER_URLS[provider.id] : undefined
@@ -67,6 +71,8 @@ export default function ApiServiceScreen() {
     )
   }
 
+  const hasChanges = apiKey !== (provider.apiKey || '') || apiHost !== (provider.apiHost || '')
+
   const handleProviderCheck = () => {
     presentProviderCheckSheet(provider, setCheckApiStatus)
   }
@@ -75,15 +81,18 @@ export default function ApiServiceScreen() {
     setShowApiKey(prevShowApiKey => !prevShowApiKey)
   }
 
-  const handleProviderConfigChange = async (key: 'apiKey' | 'apiHost', value: string) => {
-    if (key === 'apiKey') {
-      setApiKey(value)
-    } else if (key === 'apiHost') {
-      setApiHost(value)
+  const saveConfig = async () => {
+    setIsSaving(true)
+    setSaveError(false)
+    setCheckApiStatus('idle')
+    try {
+      await updateProvider({ ...provider, apiKey: apiKey.trim(), apiHost: apiHost.trim() })
+      setShowApiKey(false)
+    } catch {
+      setSaveError(true)
+    } finally {
+      setIsSaving(false)
     }
-
-    const updatedProvider = { ...provider, [key]: value }
-    await updateProvider(updatedProvider)
   }
 
   return (
@@ -99,6 +108,7 @@ export default function ApiServiceScreen() {
               size="sm"
               isIconOnly
               variant="ghost"
+              isDisabled={hasChanges || isSaving}
               onPress={handleProviderCheck}>
               <Button.Label>
                 {checkApiStatus === 'idle' && <ShieldCheck size={16} />}
@@ -116,7 +126,10 @@ export default function ApiServiceScreen() {
                 value={apiKey}
                 secureTextEntry={!showApiKey}
                 placeholder={t('settings.provider.api_key.placeholder')}
-                onChangeText={text => handleProviderConfigChange('apiKey', text)}>
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isSaving}
+                onChangeText={setApiKey}>
                 <TextField.InputEndContent>
                   <Button
                     pressableFeedbackVariant="ripple"
@@ -125,7 +138,7 @@ export default function ApiServiceScreen() {
                     isIconOnly
                     onPress={toggleApiKeyVisibility}>
                     <Button.Label>
-                      {showApiKey ? <EyeOff className="text-white" size={16} /> : <Eye size={16} />}
+                      {showApiKey ? <EyeOff className="text-foreground" size={16} /> : <Eye size={16} />}
                     </Button.Label>
                   </Button>
                 </TextField.InputEndContent>
@@ -133,8 +146,8 @@ export default function ApiServiceScreen() {
             </TextField>
           </XStack>
 
-          <XStack className="justify-between px-3">
-            <Text className="text-xs opacity-40">{t('settings.provider.api_key.tip')}</Text>
+          <XStack className="flex-wrap items-center justify-between gap-2 px-3">
+            <Text className="text-foreground-secondary text-xs">{t('settings.provider.api_key.tip')}</Text>
             <ExternalLink href={apiKeyWebsite} content={t('settings.provider.api_key.get')} />
           </XStack>
         </YStack>
@@ -149,10 +162,18 @@ export default function ApiServiceScreen() {
               className="h-12"
               placeholder={t('settings.provider.api_host.placeholder')}
               value={apiHost}
-              onChangeText={text => handleProviderConfigChange('apiHost', text)}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              editable={!isSaving}
+              onChangeText={setApiHost}
             />
           </TextField>
         </YStack>
+        {saveError && <Text className="text-red-500">{t('common.error_occurred')}</Text>}
+        <Button isDisabled={!hasChanges || isSaving} onPress={saveConfig}>
+          <Button.Label>{isSaving ? t('common.loading') : t('common.save')}</Button.Label>
+        </Button>
       </Container>
     </SafeAreaContainer>
   )

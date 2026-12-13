@@ -20,9 +20,11 @@ export const ModelListItem: React.FC<ModelListItemProps> = ({ item, isSelected, 
   return (
     <Pressable
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
       onPress={() => onToggle(item.value)}
-      className={`justify-between rounded-lg border px-2 py-1 ${
-        isSelected ? 'primary-container rounded' : 'border-transparent bg-transparent'
+      className={`min-h-14 justify-center rounded-xl border px-3 py-2 ${
+        isSelected ? 'primary-container' : 'bg-card border-transparent'
       }`}>
       <XStack className="w-full items-center gap-2 py-1">
         <XStack className="items-center justify-center">
@@ -31,7 +33,7 @@ export const ModelListItem: React.FC<ModelListItemProps> = ({ item, isSelected, 
         <YStack className="flex-1 gap-1">
           <Text
             className={cn('pb-1 text-sm leading-none', isSelected ? 'primary-text' : 'text-foreground')}
-            numberOfLines={1}
+            numberOfLines={2}
             ellipsizeMode="tail">
             {item.label}
           </Text>

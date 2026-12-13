@@ -4,8 +4,6 @@ import { useDispatch } from 'react-redux'
 
 import { presentDialog } from '@/componentsV2'
 import type { RestoreStep } from '@/componentsV2/features/SettingsScreen/data/RestoreProgressModal'
-import { databaseMaintenance } from '@/database/DatabaseMaintenance'
-import { resetAppInitializationState, runAppDataMigrations } from '@/services/AppInitializationService'
 import type { ProgressUpdate, RestoreStepId, StepStatus } from '@/services/BackupService'
 import { restore } from '@/services/BackupService'
 import { loggerService } from '@/services/LoggerService'
@@ -53,13 +51,6 @@ export const LAN_RESTORE_STEPS: StepConfig[] = [
   RESTORE_STEP_CONFIGS.RESTORE_MESSAGES
 ]
 
-// LAN 传输步骤组合（包含清理和文件接收）
-export const LAN_RESTORE_STEPS_WITH_CLEAR: StepConfig[] = [
-  RESTORE_STEP_CONFIGS.CLEAR_DATA,
-  RESTORE_STEP_CONFIGS.RESTORE_SETTINGS,
-  RESTORE_STEP_CONFIGS.RESTORE_MESSAGES
-]
-
 const createStepsFromConfig = (stepConfigs: StepConfig[], t: (key: string) => string): RestoreStep[] => {
   return stepConfigs.map(config => ({
     id: config.id,
@@ -70,18 +61,12 @@ const createStepsFromConfig = (stepConfigs: StepConfig[], t: (key: string) => st
 
 export interface UseRestoreOptions {
   stepConfigs?: StepConfig[]
-  clearBeforeRestore?: boolean
-  customRestoreFunction?: (
-    file: Omit<FileMetadata, 'md5'>,
-    onProgress: (update: ProgressUpdate) => void
-  ) => Promise<void>
 }
 
 export function useRestore(options: UseRestoreOptions = {}) {
   const { t } = useTranslation()
   const dispatch = useDispatch()
-
-  const { stepConfigs = DEFAULT_RESTORE_STEPS, clearBeforeRestore = false, customRestoreFunction = restore } = options
+  const { stepConfigs = DEFAULT_RESTORE_STEPS } = options
 
   const [isModalOpen, setModalOpen] = useState(false)
   const [restoreSteps, setRestoreSteps] = useState<RestoreStep[]>(createStepsFromConfig(stepConfigs, t))
@@ -166,29 +151,8 @@ export function useRestore(options: UseRestoreOptions = {}) {
     // Use setTimeout to ensure the modal renders before starting the restore process
     setTimeout(async () => {
       try {
-        // 清除现有数据（如果启用）
-        // 流程：重置数据库 -> 运行 v1 seed -> 恢复备份数据 -> restore() 内部运行增量迁移
-        if (clearBeforeRestore) {
-          try {
-            updateStepStatus('clear_data', 'in_progress')
-            logger.info('Clearing existing data before restore...')
-            await databaseMaintenance.resetDatabase()
-            resetAppInitializationState()
-            // 运行迁移以初始化系统数据（v1 seed）
-            // restore() 会在恢复后根据备份版本运行增量迁移
-            await runAppDataMigrations()
-            logger.info('Existing data cleared successfully')
-            updateStepStatus('clear_data', 'completed')
-          } catch (error) {
-            logger.error('Failed to clear existing data:', error)
-            updateStepStatus('clear_data', 'error', String(error))
-            setOverallStatus('error')
-            return
-          }
-        }
-
         const fileObject = createFileObject(file)
-        await customRestoreFunction(fileObject, handleProgressUpdate, dispatch)
+        await restore(fileObject, handleProgressUpdate, dispatch)
         setOverallStatus('success')
       } catch (err) {
         logger.error('Error during restore process:', err)

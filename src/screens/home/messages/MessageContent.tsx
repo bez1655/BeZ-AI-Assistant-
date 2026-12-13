@@ -30,7 +30,7 @@ const MessageContent: React.FC<Props> = ({ message, blocks = [] }) => {
         {mediaBlocks.length > 0 && <View className="h-2" />}
         <View className="flex-row justify-end">
           {contentBlocks.length > 0 && (
-            <YStack className="secondary-container rounded-l-xl rounded-br-sm rounded-tr-xl border px-5 pb-1">
+            <YStack className="bg-primary/10 border-primary/20 max-w-full rounded-l-2xl rounded-br-md rounded-tr-2xl border px-4 py-2">
               <MessageBlockRenderer blocks={contentBlocks} message={message} />
             </YStack>
           )}
@@ -44,7 +44,7 @@ const MessageContent: React.FC<Props> = ({ message, blocks = [] }) => {
         {mediaBlocks.length > 0 && <MessageBlockRenderer blocks={mediaBlocks} message={message} />}
         {contentBlocks.length > 0 && (
           <YStack
-            className={`w-full  max-w-full rounded-2xl bg-transparent px-0 ${mediaBlocks.length > 0 ? 'mt-2' : ''}`}>
+            className={`w-full max-w-full rounded-2xl bg-transparent px-0 ${mediaBlocks.length > 0 ? 'mt-2' : ''}`}>
             <MessageBlockRenderer blocks={contentBlocks} message={message} />
           </YStack>
         )}

@@ -13,4 +13,8 @@ export const languagesOptions: { value: LanguageVarious; label: string; flag: st
   // { value: 'id-ID', label: 'Indonesia', flag: '🇮🇩' }
 ]
 
-export const defaultLanguage = 'en-US'
+export const defaultLanguage: LanguageVarious = 'ru-RU'
+
+export function resolveLanguage(savedLanguage?: string): LanguageVarious {
+  return languagesOptions.find(option => option.value === savedLanguage)?.value ?? defaultLanguage
+}

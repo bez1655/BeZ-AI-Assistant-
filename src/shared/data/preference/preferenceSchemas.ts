@@ -39,7 +39,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     // - light: Light theme
     // - dark: Dark theme
     // - system: Follow system theme preference
-    'ui.theme_mode': ThemeMode.system,
+    'ui.theme_mode': ThemeMode.dark,
 
     // === Topic State ===
     // Currently active conversation topic ID

@@ -25,9 +25,11 @@ export const InputArea: React.FC<InputAreaProps> = ({ children }) => {
       className="rounded-3xl"
       style={{
         flex: 1,
-        borderRadius: 20,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: isDark ? '#34364D' : '#DADDF0',
         paddingVertical: hasPreviewContent ? 8 : 0,
-        backgroundColor: isIOS26 ? undefined : isDark ? '#FFFFFF1A' : '#0000000D'
+        backgroundColor: isIOS26 ? undefined : isDark ? '#161A23' : '#F3F4F8'
       }}>
       {children ?? (
         <>

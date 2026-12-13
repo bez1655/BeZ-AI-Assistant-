@@ -22,7 +22,7 @@ import { TriangleAlert } from '@/componentsV2/icons'
 import { LAN_TRANSFER_DOMAIN, LAN_TRANSFER_PROTOCOL_VERSION, LAN_TRANSFER_SERVICE_TYPE } from '@/constants/lanTransfer'
 import { useAppState } from '@/hooks/useAppState'
 import { useLanTransfer } from '@/hooks/useLanTransfer'
-import { LAN_RESTORE_STEPS_WITH_CLEAR, useRestore } from '@/hooks/useRestore'
+import { DEFAULT_RESTORE_STEPS, useRestore } from '@/hooks/useRestore'
 import { useCurrentTopic } from '@/hooks/useTopic'
 import { getDefaultAssistant } from '@/services/AssistantService'
 import { loggerService } from '@/services/LoggerService'
@@ -57,8 +57,7 @@ export default function LanTransferScreen() {
     clearCompletedFile
   } = useLanTransfer()
   const { isModalOpen, restoreSteps, overallStatus, startRestore, closeModal } = useRestore({
-    clearBeforeRestore: true,
-    stepConfigs: LAN_RESTORE_STEPS_WITH_CLEAR
+    stepConfigs: DEFAULT_RESTORE_STEPS
   })
   const { t } = useTranslation()
 
