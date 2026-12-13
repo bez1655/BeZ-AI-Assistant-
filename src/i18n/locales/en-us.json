@@ -821,6 +821,26 @@
         "title": "Personal Settings"
       },
       "provider": {
+        "connection": {
+          "title": "Connection",
+          "account": "Sign in on the provider website or enter an API key. The provider may charge for model usage.",
+          "account_requires_official_host": "Account sign-in requires the official API address and an empty API-key field.",
+          "account_unconfigured": "Account sign-in is not configured in this build. You can connect with a token from your provider dashboard.",
+          "backend_account": "Account sign-in requires a dedicated server integration and is not enabled. Do not enter your website password or session token.",
+          "cloud": "Use credentials from your cloud project and configure the endpoint below.",
+          "manual": "Sign in to the provider dashboard, create an API key, then enter it below.",
+          "endpoint": "Enter your server address. Add a token only if that server requires one.",
+          "built_in": "No additional credentials are required.",
+          "open_keys": "Open API keys",
+          "open_console": "Open provider dashboard",
+          "host_change": "Clear the current provider key before changing the API address.",
+          "hf_start": "Sign in to Hugging Face",
+          "hf_code": "Code to enter in your browser: {{code}}",
+          "hf_browser": "Open Hugging Face",
+          "hf_confirm": "Check authorization",
+          "hf_pending": "Authorization is still pending. Confirm in your browser, then check again.",
+          "hf_error": "Could not authorize. Start again or use an inference token."
+        },
         "openrouter_login": {
           "hint": "Open your provider in the browser, then paste its one-time code here. Usage is charged to your OpenRouter account.",
           "start": "Sign in to OpenRouter",

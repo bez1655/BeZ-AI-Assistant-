@@ -821,6 +821,26 @@
         "title": "個人設定"
       },
       "provider": {
+        "connection": {
+          "title": "接続",
+          "account": "プロバイダーのサイトでサインインするか、API キーを入力します。利用料が発生する場合があります。",
+          "account_requires_official_host": "公式の API アドレスを使用し、API キー欄を空にしてください。",
+          "account_unconfigured": "このビルドではアカウント連携が未設定です。ダッシュボードで作成したトークンを使用できます。",
+          "backend_account": "アカウント連携には専用サーバーが必要です。パスワードやセッショントークンを入力しないでください。",
+          "cloud": "クラウドプロジェクトの認証情報と API アドレスを使用してください。",
+          "manual": "ダッシュボードで API キーを作成し、下に入力します。",
+          "endpoint": "サーバーのアドレスを入力します。必要な場合のみトークンを入力します。",
+          "built_in": "追加の認証情報は不要です。",
+          "open_keys": "API キーを開く",
+          "open_console": "ダッシュボードを開く",
+          "host_change": "API アドレスを変更する前に現在のキーを削除してください。",
+          "hf_start": "Hugging Face にサインイン",
+          "hf_code": "ブラウザで入力するコード: {{code}}",
+          "hf_browser": "Hugging Face を開く",
+          "hf_confirm": "認証を確認",
+          "hf_pending": "ブラウザで承認してから、もう一度確認してください。",
+          "hf_error": "認証できませんでした。やり直すか推論トークンを使用してください。"
+        },
         "openrouter_login": {
           "hint": "ブラウザでログインし、ワンタイムコードをここに貼り付けてください。利用料金は OpenRouter アカウントに請求されます。",
           "start": "OpenRouter にログイン",

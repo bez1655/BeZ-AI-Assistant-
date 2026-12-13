@@ -35,6 +35,12 @@ import {
   OPENROUTER_LOGIN_HOST,
   reusesOpenRouterKeyAtDifferentHost
 } from '@/services/providers/openRouterLogin'
+import {
+  type AccountProvider,
+  canConnectHuggingFace,
+  HUGGING_FACE_HOST,
+  movesHuggingFaceKeyToCustomHost
+} from '@/services/providers/providerConnection'
 import type { Assistant, Model, Provider } from '@/types/assistant'
 
 import { getDefaultModel } from './AssistantService'
@@ -392,7 +398,7 @@ export class ProviderService {
   public async updateProvider(
     providerId: string,
     updates: Partial<Omit<Provider, 'id'>>,
-    accountLogin = false
+    accountLogin?: AccountProvider
   ): Promise<void> {
     // Wait for any ongoing update to the same provider
     const previousUpdate = this.updateQueue.get(providerId)
@@ -418,7 +424,11 @@ export class ProviderService {
   }
 
   public async connectOpenRouterAccount(apiKey: string): Promise<void> {
-    await this.updateProvider('openrouter', { apiKey, apiHost: OPENROUTER_LOGIN_HOST, enabled: true }, true)
+    await this.updateProvider('openrouter', { apiKey, apiHost: OPENROUTER_LOGIN_HOST, enabled: true }, 'openrouter')
+  }
+
+  public async connectHuggingFaceAccount(apiKey: string): Promise<void> {
+    await this.updateProvider('huggingface', { apiKey, apiHost: HUGGING_FACE_HOST, enabled: true }, 'huggingface')
   }
 
   /**
@@ -810,7 +820,7 @@ export class ProviderService {
   private async performProviderUpdate(
     providerId: string,
     updates: Partial<Omit<Provider, 'id'>>,
-    accountLogin: boolean
+    accountLogin?: AccountProvider
   ): Promise<void> {
     // Save old data for rollback
     const oldDefaultProvider = this.defaultProviderCache?.id === providerId ? { ...this.defaultProviderCache } : null
@@ -837,8 +847,11 @@ export class ProviderService {
         currentProviderData = provider
       }
 
-      if (accountLogin && !canConnectOpenRouter(currentProviderData)) {
-        throw new Error('OpenRouter settings changed during authorization')
+      if (
+        (accountLogin === 'openrouter' && !canConnectOpenRouter(currentProviderData)) ||
+        (accountLogin === 'huggingface' && !canConnectHuggingFace(currentProviderData))
+      ) {
+        throw new Error('Provider settings changed during authorization')
       }
 
       // Prepare updated provider
@@ -848,8 +861,11 @@ export class ProviderService {
         id: providerId
       }
 
-      if (reusesOpenRouterKeyAtDifferentHost(currentProviderData, updatedProvider)) {
-        throw new Error('Clear the OpenRouter credential before changing its API host')
+      if (
+        reusesOpenRouterKeyAtDifferentHost(currentProviderData, updatedProvider) ||
+        movesHuggingFaceKeyToCustomHost(currentProviderData, updatedProvider)
+      ) {
+        throw new Error('Clear the provider credential before changing its API host')
       }
 
       // Optimistic update: update all caches

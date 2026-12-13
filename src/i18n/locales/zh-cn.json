@@ -821,6 +821,26 @@
         "title": "个人设置"
       },
       "provider": {
+        "connection": {
+          "title": "连接",
+          "account": "在服务商网站登录或输入 API 密钥。模型使用可能产生费用。",
+          "account_requires_official_host": "账户登录需要官方 API 地址，且 API 密钥欄必须为空。",
+          "account_unconfigured": "此版本尚未配置账户登录。可使用控制台签发的令牌。",
+          "backend_account": "账户登录需要专用服务器。请勿输入网站密码或会话令牌。",
+          "cloud": "请使用云项目凭据，并在下方设置 API 地址。",
+          "manual": "在服务商控制台创建 API 密钥，然后粘贴到下方。",
+          "endpoint": "输入服务器地址，仅在服务器要求时输入令牌。",
+          "built_in": "无需额外凭据。",
+          "open_keys": "打开 API 密钥页面",
+          "open_console": "打开控制台",
+          "host_change": "请先清除现有密钥，再修改 API 地址。",
+          "hf_start": "登录 Hugging Face",
+          "hf_code": "在浏览器中输入代码：{{code}}",
+          "hf_browser": "打开 Hugging Face",
+          "hf_confirm": "检查授权",
+          "hf_pending": "请在浏览器中确认授权，然后重试检查。",
+          "hf_error": "授权失败。请重新开始或使用推理令牌。"
+        },
         "openrouter_login": {
           "hint": "在浏览器中登录，然后将一次性授权码粘贴到此处。用量费用由你的 OpenRouter 账户承担。",
           "start": "登录 OpenRouter",

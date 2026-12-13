@@ -21,9 +21,16 @@ import { Eye, EyeOff, ShieldCheck, XCircle } from '@/componentsV2/icons/LucideIc
 import { PROVIDER_URLS } from '@/config/providers'
 import { useProvider } from '@/hooks/useProviders'
 import type { ProvidersStackParamList } from '@/navigators/settings/ProvidersStackNavigator'
+import { huggingFaceClientId, validHuggingFaceClientId } from '@/services/providers/huggingFaceLogin'
 import { canConnectOpenRouter, reusesOpenRouterKeyAtDifferentHost } from '@/services/providers/openRouterLogin'
+import {
+  canConnectHuggingFace,
+  getProviderConnection,
+  movesHuggingFaceKeyToCustomHost
+} from '@/services/providers/providerConnection'
 import type { ApiStatus } from '@/types/assistant'
 
+import { HuggingFaceAccountLogin } from './HuggingFaceAccountLogin'
 import { OpenRouterAccountLogin } from './OpenRouterAccountLogin'
 
 type ProviderSettingsRouteProp = RouteProp<ProvidersStackParamList, 'ApiServiceScreen'>
@@ -52,9 +59,6 @@ export default function ApiServiceScreen() {
     setCheckApiStatus('idle')
   }, [provider])
 
-  const webSearchProviderConfig = provider?.id ? PROVIDER_URLS[provider.id] : undefined
-  const apiKeyWebsite = webSearchProviderConfig?.websites?.apiKey
-
   if (isLoading) {
     return (
       <SafeAreaContainer className="items-center justify-center">
@@ -76,7 +80,14 @@ export default function ApiServiceScreen() {
 
   const hasChanges = apiKey !== (provider.apiKey || '') || apiHost !== (provider.apiHost || '')
 
-  const blockedHostChange = reusesOpenRouterKeyAtDifferentHost(provider, { apiHost: apiHost.trim(), apiKey })
+  const hfReady = validHuggingFaceClientId(huggingFaceClientId)
+  const connection = getProviderConnection(provider, PROVIDER_URLS[provider.id]?.websites, hfReady)
+  const canStartOpenRouter = canConnectOpenRouter(provider)
+  const canStartHuggingFace = hfReady && canConnectHuggingFace(provider)
+  const draftCredentials = { apiHost: apiHost.trim(), apiKey }
+  const blockedHostChange =
+    reusesOpenRouterKeyAtDifferentHost(provider, draftCredentials) ||
+    movesHuggingFaceKeyToCustomHost(provider, draftCredentials)
 
   const handleProviderCheck = () => {
     presentProviderCheckSheet(provider, setCheckApiStatus)
@@ -105,7 +116,24 @@ export default function ApiServiceScreen() {
       <HeaderBar title={t('settings.provider.api_service')} />
       <ScrollView keyboardShouldPersistTaps="handled">
         <Container>
-          {canConnectOpenRouter(provider) && <OpenRouterAccountLogin disabled={hasChanges || isSaving} />}
+          <YStack className="gap-2">
+            <GroupTitle>{t('settings.provider.connection.title')}</GroupTitle>
+            <Text className="text-foreground-secondary text-xs">
+              {t(`settings.provider.connection.${connection.mode}`)}
+            </Text>
+            {connection.mode === 'account' && !canStartOpenRouter && !canStartHuggingFace && (
+              <Text className="text-foreground-secondary text-xs">
+                {t('settings.provider.connection.account_requires_official_host')}
+              </Text>
+            )}
+            {connection.keyUrl ? (
+              <ExternalLink href={connection.keyUrl} content={t('settings.provider.connection.open_keys')} />
+            ) : connection.consoleUrl ? (
+              <ExternalLink href={connection.consoleUrl} content={t('settings.provider.connection.open_console')} />
+            ) : null}
+          </YStack>
+          {canStartOpenRouter && <OpenRouterAccountLogin disabled={hasChanges || isSaving} />}
+          {canStartHuggingFace && <HuggingFaceAccountLogin disabled={hasChanges || isSaving} />}
           {/* API Key 配置 */}
           <YStack className="gap-2">
             <XStack className="items-center justify-between">
@@ -155,7 +183,6 @@ export default function ApiServiceScreen() {
 
             <XStack className="flex-wrap items-center justify-between gap-2 px-3">
               <Text className="text-foreground-secondary text-xs">{t('settings.provider.api_key.tip')}</Text>
-              <ExternalLink href={apiKeyWebsite} content={t('settings.provider.api_key.get')} />
             </XStack>
           </YStack>
 
@@ -178,9 +205,7 @@ export default function ApiServiceScreen() {
             </TextField>
           </YStack>
           {saveError && <Text className="text-red-500">{t('common.error_occurred')}</Text>}
-          {blockedHostChange && (
-            <Text className="text-red-500">{t('settings.provider.openrouter_login.host_change')}</Text>
-          )}
+          {blockedHostChange && <Text className="text-red-500">{t('settings.provider.connection.host_change')}</Text>}
           <Button isDisabled={!hasChanges || isSaving || blockedHostChange} onPress={saveConfig}>
             <Button.Label>{isSaving ? t('common.loading') : t('common.save')}</Button.Label>
           </Button>
