@@ -8,9 +8,10 @@ test -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-c
 grep -Eq '^Pkg\.Revision[[:blank:]]*=[[:blank:]]*27\.0\.12077973[[:blank:]]*$' "$ndk/source.properties"
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 
+export BEZ_OFFLINE_NDK_PATH="$ndk"
+
 args=(
   --init-script "$script_dir/android-emulator-ndk.init.gradle"
-  "-PbezOfflineNdkPath=$ndk"
   :app:assembleRelease
   -PreactNativeArchitectures=x86_64
   --no-daemon
