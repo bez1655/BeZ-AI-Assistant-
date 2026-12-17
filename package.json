@@ -71,7 +71,7 @@
     "@legendapp/list": "^2.0.19",
     "@lodev09/react-native-true-sheet": "3.7.0-beta.5",
     "@mistralai/mistralai": "^1.7.4",
-    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "@openrouter/ai-sdk-provider": "^1.1.2",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/core": "2.0.0",
@@ -106,7 +106,7 @@
     "burnt": "^0.13.0",
     "crypto-es": "^3.1.2",
     "dayjs": "^1.11.19",
-    "dompurify": "^3.3.1",
+    "dompurify": "^3.5.0",
     "drizzle-orm": "^0.45.1",
     "expo": "^54.0.13",
     "expo-asset": "~12.0.9",
@@ -143,9 +143,9 @@
     "expo-system-ui": "~6.0.7",
     "expo-updates": "~29.0.12",
     "expo-web-browser": "~15.0.7",
-    "fast-xml-parser": "^5.3.5",
+    "fast-xml-parser": "^5.12.1",
     "heroui-native": "^1.0.0-beta.10",
-    "i18next": "^24.2.2",
+    "i18next": "^26.3.4",
     "lodash": "^4.17.21",
     "lru-cache": "^11.2.4",
     "lucide-react-native": "^0.562.0",
@@ -205,7 +205,7 @@
     "vitest": "^4.0.18",
     "webdav": "^5.9.0",
     "zeego": "^3.0.6",
-    "zod": "^3.25.76"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
