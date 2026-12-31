@@ -24,6 +24,8 @@ export const messages = sqliteTable(
     mentions: text('mentions'),
     usage: text('usage'),
     metrics: text('metrics'),
+    /** JSON с метаданными подбора модели локальным Auto-роутером */
+    routing_meta: text('routing_meta'),
     multi_model_message_style: text('multi_model_message_style'),
     fold_selected: integer('fold_selected', { mode: 'boolean' }),
     ...createUpdateTimestamps

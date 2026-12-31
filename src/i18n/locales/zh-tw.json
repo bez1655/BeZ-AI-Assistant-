@@ -78,6 +78,114 @@
         "count_other": "{{count}} 個話題"
       }
     },
+    "bez": {
+      "app": {
+        "name": "BeZ AI Assistant",
+        "tagline": "新一代智慧多模型 AI 助手"
+      },
+      "chat": {
+        "empty_hint": "輸入訊息，我將自動為您的任務匹配最佳模型",
+        "empty_title": "你好！有什麼可以幫您？",
+        "input_placeholder": "輸入訊息或 / 查看快捷指令...",
+        "prompts_title": "快捷指令",
+        "task_badge": "任務: {{task}} → {{model}}",
+        "task_meta": "主題: {{task}}, 複雜度: {{complexity}}, {{provider}}"
+      },
+      "drawer": {
+        "assistants": "助手",
+        "auto_hint": "應用在本地分析您的請求並選擇最佳模型，無需額外 API 呼叫",
+        "auto_title": "智慧自動選模",
+        "chats": "對話",
+        "folders": "資料夾",
+        "market": "助手市場",
+        "mcp": "MCP 工具",
+        "models": "模型",
+        "search": "搜尋",
+        "settings": "設定",
+        "stats": "統計",
+        "summary": "{{chats}} 個對話 • 今日 ${{spent}}"
+      },
+      "folders": {
+        "create_title": "建立資料夾",
+        "empty": "此資料夾暫無對話",
+        "move_to": "移動到資料夾",
+        "name_placeholder": "資料夾名稱...",
+        "new_folder": "新增資料夾",
+        "title": "資料夾與分類",
+        "uncategorized": "未分類"
+      },
+      "hub": {
+        "chats_count_zero": "暫無對話",
+        "favorite_added": "已加入收藏",
+        "favorite_removed": "已移除收藏",
+        "filter_favorites": "收藏",
+        "filter_folders": "資料夾",
+        "filter_models": "模型",
+        "filter_stats": "統計",
+        "new_chat": "新對話",
+        "search_placeholder": "搜尋對話...",
+        "title": "BeZ AI"
+      },
+      "icons": {
+        "crystal": "Crystal 晶透",
+        "morf": "Morf 磨砂",
+        "neon": "Neon 霓虹"
+      },
+      "models": {
+        "auto_coding": "Coding → DeepSeek / Claude / Llama 70B",
+        "auto_creative": "Creative → Llama 8B / Mixtral / GPT-4o",
+        "auto_description": "在 Auto 模式下，應用會在本地分析您的請求（關鍵字與複雜度）並依據路由規則選擇最佳模型。無需額外 API 請求，全程在裝置本地執行。",
+        "auto_math": "Math → Qwen 72B / DeepSeek / Gemini Pro",
+        "auto_mode": "Auto（智慧選擇）",
+        "auto_title": "Auto 如何運作？",
+        "ctx_label": "Ctx: {{ctx}}",
+        "free_badge": "FREE",
+        "only_free": "僅限免費",
+        "search_placeholder": "搜尋模型...",
+        "title": "模型選擇"
+      },
+      "settings": {
+        "allow_paid": "允許付費模型",
+        "auto_select": "自動選擇模型",
+        "budget_limit_label": "每日預算 (USD)",
+        "budget_section": "預算",
+        "budget_spent": "今日已用: ${{spent}} / ${{limit}}",
+        "design_theme": "設計主題",
+        "icon_pack": "圖示風格",
+        "keys_hint": "API 金鑰僅儲存在本地裝置安全空間中",
+        "keys_manage": "管理金鑰與供應商",
+        "keys_section": "金鑰與供應商",
+        "models_section": "模型與智慧路由",
+        "prefer_free": "優先免費模型",
+        "start_chat": "目前對話",
+        "start_hub": "對話中心",
+        "start_screen": "啟動畫面",
+        "theme_section": "主題與外觀"
+      },
+      "splash": {
+        "skip": "跳過"
+      },
+      "stats": {
+        "budget_exceeded": "已超額",
+        "budget_ok": "正常",
+        "budget_remaining": "${{spent}} / ${{limit}} • 剩餘 ${{left}}",
+        "budget_today": "今日預算",
+        "categories_distribution": "分類分佈",
+        "chats_label": "對話數",
+        "favorites_label": "收藏",
+        "info_body": "所有資料皆僅儲存在本地裝置（SQLite）。統計與路由均在本地計算，確保隱私安全。",
+        "info_title": "資訊",
+        "messages_label": "訊息數",
+        "title": "統計",
+        "today_label": "今日"
+      },
+      "themes": {
+        "art_deco": "Art Deco 珍珠",
+        "bio_light": "Bio 生物淺色",
+        "cyber_neon": "Cyber Neon 賽博霓虹",
+        "dark_metal": "Dark Metal 暗黑金屬"
+      }
+    },
     "button": {
       "add": "新增",
       "best_answer": "最佳回答",
@@ -112,7 +220,7 @@
       "think": "思考中，{{seconds}}秒",
       "think_done": "已深度思考 {{seconds}} 秒",
       "think_expand": "點擊讀懂我的心",
-      "title": "歡迎使用 Cherry Studio!",
+      "title": "歡迎使用 BeZ AI Assistant!",
       "topics": {
         "list": "清單",
         "search": {
@@ -128,8 +236,8 @@
       "camera": "相機",
       "cancel": "取消",
       "check": "開始檢查",
-      "cherry_studio": "Cherry Studio",
-      "cherry_studio_description": "強大的 AI 生產力助手",
+      "cherry_studio": "BeZ AI Assistant",
+      "cherry_studio_description": "強大的多模型智慧 AI 助手",
       "clear_all": "清除全部",
       "close": "關閉",
       "confirm": "確認",
@@ -173,7 +281,7 @@
       "see_all": "查看全部",
       "select_all": "全選",
       "source": "來源",
-      "start": "開始使用Cherry Studio App 🎉",
+      "start": "開始使用 BeZ AI Assistant 🎉",
       "stop": "停止",
       "this_week": "本週",
       "today": "今天",
@@ -184,7 +292,7 @@
       "visit": "訪問",
       "websearch": "網路搜尋",
       "welcome": {
-        "message1": "歡迎使用 Cherry Studio",
+        "message1": "歡迎使用 BeZ AI Assistant 🎉",
         "message2": "開始創作，享受無限可能！"
       },
       "yesterday": "昨天"
@@ -1053,7 +1161,7 @@
       "error": "語音識別出錯",
       "not_available": "語音識別不可用",
       "permission_denied": "麥克風權限被拒絕",
-      "permission_denied_message": "請在設定中允許 Cherry Studio 存取麥克風",
+      "permission_denied_message": "請在設定中允許 BeZ AI Assistant 存取麥克風",
       "start": "開始語音輸入",
       "stop": "停止語音輸入"
     }

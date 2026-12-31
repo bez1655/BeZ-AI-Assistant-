@@ -1,6 +1,7 @@
 export * from './AssistantDatabase'
 export * from './DatabaseMaintenance'
 export * from './FileDatabase'
+export * from './FolderDatabase'
 export * from './McpDatabase'
 export * from './MessageBlockDatabase'
 export * from './MessageDatabase'

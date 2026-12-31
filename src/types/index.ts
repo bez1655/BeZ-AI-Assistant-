@@ -16,6 +16,15 @@ export enum ThemeMode {
   system = 'system'
 }
 
+/** Доступные дизайнерские темы интерфейса BeZ AI Assistant */
+export type DesignThemeId = 'cyber-neon' | 'bio-light' | 'art-deco' | 'dark-metal'
+
+/** Стили оформления системных и навигационных иконок */
+export type IconPackId = 'neon' | 'crystal' | 'morf'
+
+/** Вариант стартового экрана после входа в приложение */
+export type StartScreenMode = 'hub' | 'chat'
+
 export type ExternalToolResult = {
   mcpTools?: MCPTool[]
   toolUse?: MCPToolResponse[]

@@ -1,7 +1,7 @@
 {
-  "name": "Cherry Studio",
+  "name": "bez-ai-assistant",
   "main": "index.js",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "scripts": {
     "start": "npx expo start",
     "prebuild": "expo prebuild",
@@ -142,6 +142,7 @@
     "expo-symbols": "^1.0.7",
     "expo-system-ui": "~6.0.7",
     "expo-updates": "~29.0.12",
+    "expo-video": "~3.0.16",
     "expo-web-browser": "~15.0.7",
     "fast-xml-parser": "^5.3.5",
     "heroui-native": "^1.0.0-beta.10",

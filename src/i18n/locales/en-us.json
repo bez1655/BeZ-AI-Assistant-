@@ -78,6 +78,114 @@
         "count_other": "{{count}} topics"
       }
     },
+    "bez": {
+      "app": {
+        "name": "BeZ AI Assistant",
+        "tagline": "Intelligent Multi-Model AI Platform"
+      },
+      "chat": {
+        "empty_hint": "Type a message and I will automatically select the best model for your task",
+        "empty_title": "Hi! How can I help?",
+        "input_placeholder": "Type a message or / for commands...",
+        "prompts_title": "Quick Commands",
+        "task_badge": "Task: {{task}} → {{model}}",
+        "task_meta": "Topic: {{task}}, Complexity: {{complexity}}, {{provider}}"
+      },
+      "drawer": {
+        "assistants": "Assistants",
+        "auto_hint": "The app analyzes your prompt locally and picks the best model with zero extra API calls",
+        "auto_title": "Auto Model Selection",
+        "chats": "Chats",
+        "folders": "Folders",
+        "market": "Assistant Market",
+        "mcp": "MCP Tools",
+        "models": "Models",
+        "search": "Search",
+        "settings": "Settings",
+        "stats": "Statistics",
+        "summary": "{{chats}} chats • ${{spent}} today"
+      },
+      "folders": {
+        "create_title": "Create Folder",
+        "empty": "No chats in this folder",
+        "move_to": "Move to folder",
+        "name_placeholder": "Folder name...",
+        "new_folder": "New Folder",
+        "title": "Folders & Categories",
+        "uncategorized": "Uncategorized"
+      },
+      "hub": {
+        "chats_count_zero": "No chats",
+        "favorite_added": "Added to favorites",
+        "favorite_removed": "Removed from favorites",
+        "filter_favorites": "Favorites",
+        "filter_folders": "Folders",
+        "filter_models": "Models",
+        "filter_stats": "Stats",
+        "new_chat": "New Chat",
+        "search_placeholder": "Search chats...",
+        "title": "BeZ AI"
+      },
+      "icons": {
+        "crystal": "Crystal",
+        "morf": "Morf (Matte)",
+        "neon": "Neon (Cyber)"
+      },
+      "models": {
+        "auto_coding": "Coding → DeepSeek / Claude / Llama 70B",
+        "auto_creative": "Creative → Llama 8B / Mixtral / GPT-4o",
+        "auto_description": "In Auto mode the app analyzes your request locally (keywords + complexity) and selects the optimal model via routing rules. Zero extra API calls — everything runs on-device.",
+        "auto_math": "Math → Qwen 72B / DeepSeek / Gemini Pro",
+        "auto_mode": "Auto (Smart Select)",
+        "auto_title": "How Auto Works?",
+        "ctx_label": "Ctx: {{ctx}}",
+        "free_badge": "FREE",
+        "only_free": "Only FREE",
+        "search_placeholder": "Search models...",
+        "title": "Model Selection"
+      },
+      "settings": {
+        "allow_paid": "Allow Paid Models",
+        "auto_select": "Auto Model Selection",
+        "budget_limit_label": "Daily Budget (USD)",
+        "budget_section": "Budget",
+        "budget_spent": "Spent today: ${{spent}} / ${{limit}}",
+        "design_theme": "Design Theme",
+        "icon_pack": "Icon Pack",
+        "keys_hint": "API keys are stored locally in encrypted device storage only",
+        "keys_manage": "Manage API Keys & Providers",
+        "keys_section": "Keys & Providers",
+        "models_section": "Models & Auto-Router",
+        "prefer_free": "Prefer Free Models",
+        "start_chat": "Active Chat",
+        "start_hub": "Chats Hub",
+        "start_screen": "Start Screen",
+        "theme_section": "Theme & Appearance"
+      },
+      "splash": {
+        "skip": "Skip"
+      },
+      "stats": {
+        "budget_exceeded": "EXCEEDED",
+        "budget_ok": "OK",
+        "budget_remaining": "${{spent}} / ${{limit}} • Remaining ${{left}}",
+        "budget_today": "Today's Budget",
+        "categories_distribution": "Category Distribution",
+        "chats_label": "Chats",
+        "favorites_label": "Favorites",
+        "info_body": "All data is stored locally on your device (SQLite). Analytics and model routing run offline without external servers.",
+        "info_title": "Information",
+        "messages_label": "Messages",
+        "title": "Statistics",
+        "today_label": "Today"
+      },
+      "themes": {
+        "art_deco": "Art Deco Pearl",
+        "bio_light": "Bio Light",
+        "cyber_neon": "Cyber Neon",
+        "dark_metal": "Dark Metal"
+      }
+    },
     "button": {
       "add": "Add",
       "best_answer": "Best Answer",
@@ -112,7 +220,7 @@
       "think": "Thinking for {{seconds}} seconds",
       "think_done": "Thought deeply for {{seconds}} seconds",
       "think_expand": "Tap to read my mind",
-      "title": "Welcome to Cherry Studio!",
+      "title": "Welcome to BeZ AI Assistant!",
       "topics": {
         "list": "List",
         "search": {
@@ -128,8 +236,8 @@
       "camera": "Camera",
       "cancel": "Cancel",
       "check": "Check",
-      "cherry_studio": "Cherry Studio",
-      "cherry_studio_description": "A Powerful AI assistant for producer",
+      "cherry_studio": "BeZ AI Assistant",
+      "cherry_studio_description": "Intelligent Multi-Model AI Assistant",
       "clear_all": "Clear All",
       "close": "Close",
       "confirm": "Confirm",
@@ -173,7 +281,7 @@
       "see_all": "See All",
       "select_all": "Select All",
       "source": "Source",
-      "start": "Get Started with Cherry Studio 🎉",
+      "start": "Get Started with BeZ AI Assistant 🎉",
       "stop": "Stop",
       "this_week": "This Week",
       "today": "Today",
@@ -184,7 +292,7 @@
       "visit": "Visit",
       "websearch": "Web Search",
       "welcome": {
-        "message1": "Welcome to Cherry Studio 🎉",
+        "message1": "Welcome to BeZ AI Assistant 🎉",
         "message2": "Start creating and enjoying"
       },
       "yesterday": "Yesterday"
@@ -1053,7 +1161,7 @@
       "error": "Speech recognition error",
       "not_available": "Speech recognition is not available",
       "permission_denied": "Microphone permission denied",
-      "permission_denied_message": "Please allow Cherry Studio to access your microphone in Settings",
+      "permission_denied_message": "Please allow BeZ AI Assistant to access your microphone in Settings",
       "start": "Start voice input",
       "stop": "Stop voice input"
     }

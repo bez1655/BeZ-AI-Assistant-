@@ -1,9 +1,17 @@
-import { assistantDatabase, mcpDatabase, providerDatabase, topicDatabase, websearchProviderDatabase } from '@database'
+import {
+  assistantDatabase,
+  folderDatabase,
+  mcpDatabase,
+  providerDatabase,
+  topicDatabase,
+  websearchProviderDatabase
+} from '@database'
 import { db } from '@db'
 import { seedDatabase } from '@db/seeding'
 import * as Localization from 'expo-localization'
 
 import { getSystemAssistants } from '@/config/assistants'
+import { getDefaultFolders } from '@/config/folders'
 import { initBuiltinMcp } from '@/config/mcp'
 import { SYSTEM_PROVIDERS, SYSTEM_PROVIDERS_CONFIG } from '@/config/providers'
 import { getWebSearchProviders } from '@/config/websearchProviders'
@@ -33,8 +41,6 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
     migrate: async () => {
       await seedDatabase(db)
 
-      // Use direct database access for initial seeding (performance)
-      // AssistantService cache will be built naturally as the app is used
       const systemAssistants = getSystemAssistants()
       await assistantDatabase.upsertAssistants(systemAssistants)
 
@@ -50,6 +56,8 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
 
       const builtinMcp = initBuiltinMcp()
       await mcpDatabase.upsertMcps(builtinMcp)
+
+      await folderDatabase.upsertFolders(getDefaultFolders())
     }
   },
   {
@@ -57,14 +65,9 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
     app_version: '0.1.3',
     description: 'Sync built-in MCP servers (add @cherry/shortcuts)',
     migrate: async () => {
-      // Get existing MCP servers from database
       const existingMcps = await mcpDatabase.getMcps()
       const existingIds = new Set(existingMcps.map(mcp => mcp.id))
-
-      // Get all built-in MCP servers
       const builtinMcp = initBuiltinMcp()
-
-      // Filter to only add new MCP servers that don't exist yet
       const newMcps = builtinMcp.filter(mcp => !existingIds.has(mcp.id))
 
       if (newMcps.length > 0) {
@@ -107,6 +110,21 @@ const APP_DATA_MIGRATIONS: AppDataMigration[] = [
 
       logger.info(`AI Gateway provider host updated to ${desiredHost}`)
     }
+  },
+  {
+    version: 4,
+    app_version: '0.2.0',
+    description: 'Инициализация системных папок категорий чатов для BeZ AI Assistant',
+    migrate: async () => {
+      const existingFolders = await folderDatabase.getFolders()
+      const existingIds = new Set(existingFolders.map(folder => folder.id))
+      const missingFolders = getDefaultFolders().filter(folder => !existingIds.has(folder.id))
+
+      if (missingFolders.length > 0) {
+        await folderDatabase.upsertFolders(missingFolders)
+        logger.info(`Создано системных папок: ${missingFolders.length}`)
+      }
+    }
   }
 ]
 
@@ -121,10 +139,16 @@ export function resetAppInitializationState(): void {
   logger.info('App initialization state reset')
 }
 
+async function ensureDefaultFolders(): Promise<void> {
+  const existingFolders = await folderDatabase.getFolders()
+  if (existingFolders.length === 0) {
+    await folderDatabase.upsertFolders(getDefaultFolders())
+  }
+}
+
 async function ensureCurrentTopic(): Promise<void> {
   const currentTopicId = await preferenceService.get('topic.current_id')
 
-  // If current topic is set and valid, nothing to do
   if (currentTopicId) {
     const topic = await topicDatabase.getTopicById(currentTopicId)
     if (topic) {
@@ -133,7 +157,6 @@ async function ensureCurrentTopic(): Promise<void> {
     logger.warn(`Current topic ${currentTopicId} not found, selecting new topic`)
   }
 
-  // Try to get newest existing topic
   const newestTopic = await topicDatabase.getNewestTopic()
   if (newestTopic) {
     await preferenceService.set('topic.current_id', newestTopic.id)
@@ -141,7 +164,6 @@ async function ensureCurrentTopic(): Promise<void> {
     return
   }
 
-  // No topics exist - create one with default assistant
   const defaultAssistant = await getDefaultAssistant()
   if (defaultAssistant) {
     const newTopic = await topicService.createTopic(defaultAssistant)
@@ -156,10 +178,8 @@ export async function runAppDataMigrations(): Promise<void> {
   if (currentVersion >= LATEST_APP_DATA_VERSION) {
     logger.info(`App data already up to date at version ${currentVersion}`)
 
-    // Initialize ProviderService cache (loads default provider)
     await providerService.initialize()
-
-    // Ensure a valid current topic exists
+    await ensureDefaultFolders()
     await ensureCurrentTopic()
 
     return
@@ -188,10 +208,8 @@ export async function runAppDataMigrations(): Promise<void> {
 
   logger.info(`App data migrations completed. Current version: ${LATEST_APP_DATA_VERSION}`)
 
-  // Initialize ProviderService cache (loads default provider)
   await providerService.initialize()
-
-  // Ensure a valid current topic exists
+  await ensureDefaultFolders()
   await ensureCurrentTopic()
 }
 

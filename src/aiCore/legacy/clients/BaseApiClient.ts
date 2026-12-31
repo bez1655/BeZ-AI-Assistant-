@@ -156,8 +156,8 @@ export abstract class BaseApiClient<
 
   public defaultHeaders() {
     return {
-      'HTTP-Referer': 'https://cherry-ai.com',
-      'X-Title': 'Cherry Studio',
+      'HTTP-Referer': 'https://github.com/bez1655/BeZ-AI-Assistant-',
+      'X-Title': 'BeZ AI Assistant',
       'X-Api-Key': this.apiKey
     }
   }

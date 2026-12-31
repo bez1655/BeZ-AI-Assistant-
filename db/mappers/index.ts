@@ -1,6 +1,7 @@
 // Unified exports for all mappers
 export * from './assistants.mapper'
 export * from './files.mapper'
+export * from './folders.mapper'
 export * from './mcp.mapper'
 export * from './messageBlocks.mapper'
 export * from './messages.mapper'

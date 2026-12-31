@@ -4,6 +4,7 @@ import { db } from '..'
 import {
   assistants,
   files,
+  folders,
   mcp,
   messageBlocks,
   messages,
@@ -16,30 +17,31 @@ import {
 const logger = loggerService.withContext('Reset Database')
 
 /**
- * 清空所有数据库表
- * @description 删除所有表中的数据，但保留表结构
+ * Очищает все таблицы базы данных, сохраняя их структуру
  */
 export async function clearAllTables(): Promise<void> {
   try {
     logger.info('Starting to clear all database tables...')
 
     await db.transaction(async tx => {
-      // 按照外键依赖关系的顺序删除数据
-      // 先删除依赖于其他表的数据
-
-      // 1. 删除消息块（依赖于消息）
+      // Удаляем записи в порядке соблюдения внешних ключей
+      // 1. Блоки сообщений
       await tx.delete(messageBlocks)
       logger.info('Cleared message_blocks table')
 
-      // 2. 删除消息（依赖于主题和助手）
+      // 2. Сообщения
       await tx.delete(messages)
       logger.info('Cleared messages table')
 
-      // 3. 删除主题（依赖于助手）
+      // 3. Топики (чаты)
       await tx.delete(topics)
       logger.info('Cleared topics table')
 
-      // 4. 删除助手
+      // 4. Папки категорий
+      await tx.delete(folders)
+      logger.info('Cleared folders table')
+
+      // 5. Ассистенты
       await tx.delete(assistants)
       logger.info('Cleared assistants table')
 

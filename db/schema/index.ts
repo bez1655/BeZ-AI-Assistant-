@@ -1,12 +1,14 @@
 import { relations } from 'drizzle-orm'
 
 import { assistants } from './assistants'
+import { folders } from './folders'
 import { messageBlocks } from './messageBlocks'
 import { messages } from './messages'
 import { topics } from './topics'
 
 export * from './assistants'
 export * from './files'
+export * from './folders'
 export * from './mcp'
 export * from './messageBlocks'
 export * from './messages'
@@ -19,10 +21,18 @@ export const assistantsRelations = relations(assistants, ({ many }) => ({
   topics: many(topics)
 }))
 
+export const foldersRelations = relations(folders, ({ many }) => ({
+  topics: many(topics)
+}))
+
 export const topicsRelations = relations(topics, ({ one }) => ({
   assistant: one(assistants, {
     fields: [topics.assistant_id],
     references: [assistants.id]
+  }),
+  folder: one(folders, {
+    fields: [topics.folder_id],
+    references: [folders.id]
   })
 }))
 

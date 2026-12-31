@@ -148,6 +148,22 @@ export enum AssistantMessageStatus {
   ERROR = 'error'
 }
 // Message 核心类型 - 包含元数据和块集合
+/**
+ * Метаданные интеллектуального подбора модели (Auto-Router)
+ */
+export type RoutingMeta = {
+  mode: 'auto' | 'manual'
+  taskType: 'coding' | 'math' | 'creative' | 'science' | 'vision' | 'general'
+  taskLabel: string
+  complexity: 'SIMPLE' | 'MEDIUM' | 'COMPLEX'
+  reason: string
+  selectedModelId: string
+  selectedModelName: string
+  providerId: string
+  isFreeModel: boolean
+  estimatedCostUsd?: number
+}
+
 export type Message = {
   id: string
   role: 'user' | 'assistant' | 'system'
@@ -157,12 +173,12 @@ export type Message = {
   updatedAt?: number
   status: UserMessageStatus | AssistantMessageStatus
 
-  // 消息元数据
+  // Метаданные сообщения
   modelId?: string
   model?: Model
   type?: 'clear'
   useful?: boolean
-  askId?: string // 关联的问题消息ID
+  askId?: string // ID связанного вопроса пользователя
   mentions?: Model[]
   /**
    * @deprecated
@@ -171,12 +187,14 @@ export type Message = {
 
   usage?: Usage
   metrics?: Metrics
+  /** Метаданные выбора модели локальным маршрутизатором */
+  routingMeta?: RoutingMeta
 
-  // UI相关
+  // Настройки отображения мульти-модели
   multiModelMessageStyle?: 'horizontal' | 'vertical' | 'fold' | 'grid'
   foldSelected?: boolean
 
-  // 块集合
+  // Коллекция идентификаторов блоков сообщения
   blocks: MessageBlock['id'][]
 }
 

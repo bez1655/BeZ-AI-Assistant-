@@ -56,6 +56,7 @@ export async function upsertMessages(messagesToUpsert: Message | Message[]): Pro
             mentions: sql`excluded.mentions`,
             usage: sql`excluded.usage`,
             metrics: sql`excluded.metrics`,
+            routing_meta: sql`excluded.routing_meta`,
             multi_model_message_style: sql`excluded.multi_model_message_style`,
             fold_selected: sql`excluded.fold_selected`
           }

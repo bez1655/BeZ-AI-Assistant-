@@ -1,16 +1,5 @@
 /**
- * Preference Schemas and Default Values
- *
- * This file defines all user preferences and their default values.
- * Preferences are stored in the SQLite database and can be synchronized across devices.
- *
- * Total preference items: 11
- * - User configuration: 3
- * - UI configuration: 1
- * - Topic state: 1
- * - Web search configuration: 4
- * - Chat configuration: 1
- * - App state: 2
+ * Схема настроек и значения по умолчанию для BeZ AI Assistant
  */
 
 import { ThemeMode } from '@/types'
@@ -18,88 +7,68 @@ import { ThemeMode } from '@/types'
 import type { PreferenceSchemas } from './preferenceTypes'
 
 /**
- * Default preference values
- * These will be used during database seeding and as fallback values
+ * Значения по умолчанию для первичного заполнения БД и fallback
  */
 export const DefaultPreferences: PreferenceSchemas = {
   default: {
-    // === User Configuration ===
-    // User avatar image path or URL
+    // === Пользователь ===
     'user.avatar': '',
-
-    // User display name shown in the application
-    'user.name': 'Cherry Studio',
-
-    // Unique user identifier (UUID)
-    // Will be generated during seeding with actual UUID
+    'user.name': 'BeZ AI Assistant',
     'user.id': 'uuid()',
 
-    // === UI Configuration ===
-    // Application theme mode
-    // - light: Light theme
-    // - dark: Dark theme
-    // - system: Follow system theme preference
-    'ui.theme_mode': ThemeMode.system,
+    // === Интерфейс и темы ===
+    'ui.theme_mode': ThemeMode.dark,
+    'ui.design_theme': 'cyber-neon',
+    'ui.icon_pack': 'neon',
+    'ui.start_screen': 'hub',
 
-    // === Topic State ===
-    // Currently active conversation topic ID
-    // Empty string means no active topic
+    // === Состояние чата ===
     'topic.current_id': '',
 
-    // === Web Search Configuration ===
-    // Whether to add current date to search queries
-    // Helps get more recent and relevant results
+    // === Веб-поиск ===
     'websearch.search_with_time': true,
-
-    // Maximum number of search results to retrieve
-    // Valid range: 1-20, default is 5
     'websearch.max_results': 5,
-
-    // Whether to override the default search service settings
-    // When true, uses custom search configuration
     'websearch.override_search_service': true,
-
-    // Content length limit for search results (in characters)
-    // undefined means no limit
     'websearch.content_limit': 2000,
 
-    // === Chat Configuration ===
-    // Whether to automatically scroll to the bottom when receiving streamed responses
-    // When enabled, the chat view will scroll to show new content as it arrives
-    // When disabled, users can scroll freely without being forced to the bottom
+    // === Чат ===
     'chat.auto_scroll': true,
 
-    // Current version of the app data initialization
-    // Used to run incremental initialization migrations when new data is added
+    // === Auto-Router моделей и бюджет ===
+    'router.auto_enabled': true,
+    'router.prefer_free': true,
+    'router.allow_paid': false,
+    'budget.daily_limit_usd': 1.0,
+
+    // === Состояние приложения ===
     'app.initialization_version': 0,
-
-    // User-dismissed update version
-    // When user clicks "Later", this stores the version they dismissed
-    // Empty string means no version has been dismissed
     'app.dismissed_update_version': '',
-
-    // Developer mode toggle
-    // When enabled, shows advanced features for development
     'app.developer_mode': false
   }
 }
 
 /**
- * Preference descriptions for documentation and UI display
- * Maps preference keys to human-readable descriptions
+ * Человекочитаемые описания параметров
  */
 export const PreferenceDescriptions: Record<keyof PreferenceSchemas['default'], string> = {
-  'user.avatar': 'User avatar image path or URL',
-  'user.name': 'User display name',
-  'user.id': 'Unique user identifier (UUID)',
-  'ui.theme_mode': 'Application theme mode (light/dark/system)',
-  'topic.current_id': 'Currently active conversation topic ID',
-  'websearch.search_with_time': 'Add current date to search queries for recent results',
-  'websearch.max_results': 'Maximum number of search results (1-20)',
-  'websearch.override_search_service': 'Use custom search service configuration',
-  'websearch.content_limit': 'Content length limit for search results (characters)',
-  'chat.auto_scroll': 'Automatically scroll to bottom when receiving streamed responses',
-  'app.initialization_version': 'Current version of app data initialization migrations',
-  'app.dismissed_update_version': 'Version number that user chose to skip updating',
-  'app.developer_mode': 'Enable developer mode for advanced features'
+  'user.avatar': 'Путь или URL аватара пользователя',
+  'user.name': 'Отображаемое имя пользователя',
+  'user.id': 'Уникальный идентификатор пользователя (UUID)',
+  'ui.theme_mode': 'Полярность темы (light/dark/system)',
+  'ui.design_theme': 'Дизайнерская тема BeZ AI Assistant (cyber-neon/bio-light/art-deco/dark-metal)',
+  'ui.icon_pack': 'Стиль оформления иконок (neon/crystal/morf)',
+  'ui.start_screen': 'Стартовый экран после входа (hub/chat)',
+  'topic.current_id': 'ID текущего открытого чата',
+  'websearch.search_with_time': 'Добавлять текущую дату в поисковые запросы',
+  'websearch.max_results': 'Максимальное количество результатов поиска (1-20)',
+  'websearch.override_search_service': 'Переопределить сервис веб-поиска по умолчанию',
+  'websearch.content_limit': 'Лимит длины контента результатов поиска (символы)',
+  'chat.auto_scroll': 'Автопрокрутка вниз при потоковой генерации ответа',
+  'router.auto_enabled': 'Автоматический локальный подбор модели под тип задачи',
+  'router.prefer_free': 'Отдавать приоритет бесплатным моделям (FREE)',
+  'router.allow_paid': 'Разрешать платные модели при автоподборе или превышении',
+  'budget.daily_limit_usd': 'Дневной лимит расходов на ИИ в USD',
+  'app.initialization_version': 'Текущая версия миграции начальных данных',
+  'app.dismissed_update_version': 'Версия обновления, скрытая пользователем',
+  'app.developer_mode': 'Режим разработчика с дополнительными инструментами'
 }

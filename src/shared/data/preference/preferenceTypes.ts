@@ -1,4 +1,4 @@
-import type { ThemeMode } from '@/types'
+import type { DesignThemeId, IconPackId, StartScreenMode, ThemeMode } from '@/types'
 
 export type PreferenceDefaultScopeType = PreferenceSchemas['default']
 export type PreferenceKeyType = keyof PreferenceDefaultScopeType
@@ -8,32 +8,40 @@ export type PreferenceUpdateOptions = {
 }
 
 /**
- * Import PreferenceSchemas type from schemas file
- * This will be defined in preferenceSchemas.ts
+ * Схема типизированных пользовательских настроек в SQLite
  */
 export interface PreferenceSchemas {
   default: {
-    // User Configuration
+    // Настройки пользователя
     'user.avatar': string
     'user.name': string
     'user.id': string
 
-    // UI Configuration
+    // Настройки интерфейса и тем BeZ AI Assistant
     'ui.theme_mode': ThemeMode
+    'ui.design_theme': DesignThemeId
+    'ui.icon_pack': IconPackId
+    'ui.start_screen': StartScreenMode
 
-    // Topic State
+    // Состояние активного чата
     'topic.current_id': string
 
-    // Web Search Configuration
+    // Настройки веб-поиска
     'websearch.search_with_time': boolean
     'websearch.max_results': number
     'websearch.override_search_service': boolean
     'websearch.content_limit': number | undefined
 
-    // Chat Configuration
+    // Настройки чата
     'chat.auto_scroll': boolean
 
-    // App State
+    // Локальный Auto-Router моделей и контроль бюджета
+    'router.auto_enabled': boolean
+    'router.prefer_free': boolean
+    'router.allow_paid': boolean
+    'budget.daily_limit_usd': number
+
+    // Служебные настройки приложения
     'app.initialization_version': number
     'app.dismissed_update_version': string
     'app.developer_mode': boolean

@@ -23,18 +23,18 @@ export function transformDbToMessage(dbRecord: any): Message {
     mentions: dbRecord.mentions ? safeJsonParse(dbRecord.mentions) : undefined,
     usage: dbRecord.usage ? safeJsonParse(dbRecord.usage) : undefined,
     metrics: dbRecord.metrics ? safeJsonParse(dbRecord.metrics) : undefined,
+    routingMeta: dbRecord.routing_meta ? safeJsonParse(dbRecord.routing_meta) : undefined,
     multiModelMessageStyle: dbRecord.multi_model_message_style,
     foldSelected: !!dbRecord.fold_selected,
-    // 注意：'blocks' 字段需要通过查询 message_blocks 表来单独填充。
+    // Поле 'blocks' заполняется отдельно из таблицы message_blocks
     blocks: []
   }
 }
 
 /**
- * 将 Message 对象转换为数据库记录格式。
- * 注意：此函数不处理 'blocks' 属性，因为块存储在单独的表中。
- * @param message - Message 对象。
- * @returns 一个适合数据库操作的对象。
+ * Преобразует объект Message в формат записи БД.
+ * @param message - Объект Message.
+ * @returns Запись для сохранения в SQLite.
  */
 export function transformMessageToDb(message: Partial<Message>): any {
   const dbRecord: any = {}
@@ -73,6 +73,10 @@ export function transformMessageToDb(message: Partial<Message>): any {
 
   if (message.metrics !== undefined) {
     dbRecord.metrics = message.metrics ? JSON.stringify(message.metrics) : null
+  }
+
+  if (message.routingMeta !== undefined) {
+    dbRecord.routing_meta = message.routingMeta ? JSON.stringify(message.routingMeta) : null
   }
 
   return dbRecord

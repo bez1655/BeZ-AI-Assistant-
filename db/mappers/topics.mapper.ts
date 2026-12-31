@@ -12,15 +12,18 @@ export function transformDbToTopic(dbRecord: any): Topic {
     name: dbRecord.name,
     createdAt: dbRecord.created_at,
     updatedAt: dbRecord.updated_at,
-    // 将数字（0 或 1）转换为布尔值
-    isLoading: !!dbRecord.isLoading
+    // Преобразование числовых флагов SQLite (0 или 1) в булевы значения
+    isLoading: !!dbRecord.isLoading,
+    folderId: dbRecord.folder_id ?? null,
+    isFavorite: !!dbRecord.is_favorite,
+    category: dbRecord.category ?? null
   }
 }
 
 /**
- * 将 Topic 对象转换为数据库记录格式。
- * @param topic - Topic 对象。
- * @returns 一个适合数据库操作的对象。
+ * Преобразует объект Topic в формат записи SQLite.
+ * @param topic - Объект Topic.
+ * @returns Запись для сохранения в базе данных.
  */
 export function transformTopicToDb(topic: Topic): any {
   return {
@@ -29,7 +32,10 @@ export function transformTopicToDb(topic: Topic): any {
     name: topic.name,
     created_at: topic.createdAt,
     updated_at: topic.updatedAt,
-    // 将布尔值转换为数字（1 表示 true，0 表示 false）
-    isLoading: topic.isLoading ? 1 : 0
+    // Преобразование булевых значений в числовые (1 — true, 0 — false)
+    isLoading: topic.isLoading ? 1 : 0,
+    folder_id: topic.folderId ?? null,
+    is_favorite: topic.isFavorite ? 1 : 0,
+    category: topic.category ?? null
   }
 }

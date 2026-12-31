@@ -103,6 +103,17 @@ export type AssistantSettingCustomParameters = {
   type: 'string' | 'number' | 'boolean' | 'json'
 }
 
+export type Folder = {
+  id: string
+  name: string
+  icon: string
+  color: string
+  sortOrder: number
+  isSystem?: boolean
+  createdAt: number
+  updatedAt: number
+}
+
 export type Topic = {
   id: string
   assistantId: string
@@ -110,6 +121,12 @@ export type Topic = {
   createdAt: number
   updatedAt: number
   isLoading?: boolean
+  /** Идентификатор папки/категории чата */
+  folderId?: string | null
+  /** Признак избранного чата */
+  isFavorite?: boolean
+  /** Последняя определённая категория задачи (например, Общение, Код, Математика) */
+  category?: string | null
 }
 
 export type ModelPricing = {

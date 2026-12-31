@@ -7,13 +7,12 @@ const appVersion = packageJson.version
 
 export default {
   expo: {
-    name: 'Cherry Studio',
-    slug: 'cherry-studio',
+    name: 'BeZ AI Assistant',
+    slug: 'bez-ai-assistant',
     version: appVersion,
-    // orientation: 'portrait', 锁定竖屏
     orientation: 'default',
-    icon: './src/assets/images/favicon.png',
-    scheme: 'cherry-studio',
+    icon: './src/assets/app-icon/icon.png',
+    scheme: 'bez-ai-assistant',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     entryPoint: './src/app.js',
@@ -25,23 +24,23 @@ export default {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.cherry-ai.cherry-studio-app',
+      bundleIdentifier: 'com.bez.ai-assistant',
       userInterfaceStyle: 'automatic',
       infoPlist: {
         LSApplicationQueriesSchemes: ['shortcuts'],
-        NSSpeechRecognitionUsageDescription: 'Allow Cherry Studio App to use speech recognition for voice input.',
-        NSBonjourServices: ['_cherrystudio._tcp', '_http._tcp'],
+        NSSpeechRecognitionUsageDescription: 'Allow BeZ AI Assistant to use speech recognition for voice input.',
+        NSBonjourServices: ['_bezai._tcp', '_cherrystudio._tcp', '_http._tcp'],
         NSLocalNetworkUsageDescription:
-          'Cherry Studio needs to access the local network to discover and connect to desktop applications.'
+          'BeZ AI Assistant needs to access the local network to discover and connect to desktop applications and local LLMs.'
       }
     },
     android: {
       adaptiveIcon: {
-        foregroundImage: './src/assets/images/adaptive-icon.png',
-        backgroundColor: '#F65D5D'
+        foregroundImage: './src/assets/app-icon/icon.png',
+        backgroundColor: '#05080F'
       },
       edgeToEdgeEnabled: true,
-      package: 'com.cherry_ai.cherry_studio_app',
+      package: 'com.bez.ai_assistant',
       userInterfaceStyle: 'automatic',
       predictiveBackGestureEnabled: false,
       permissions: ['android.permission.ACCESS_WIFI_STATE', 'android.permission.CHANGE_WIFI_MULTICAST_STATE']
@@ -67,33 +66,33 @@ export default {
       [
         'expo-splash-screen',
         {
-          image: './src/assets/images/ios-splash-icon.png',
-          imageWidth: 144,
+          image: './src/assets/app-icon/icon.png',
+          imageWidth: 164,
           resizeMode: 'contain',
-          backgroundColor: '#ffffff',
+          backgroundColor: '#05080F',
           dark: {
-            image: './src/assets/images/ios-splash-icon.png',
-            backgroundColor: '#000000'
+            image: './src/assets/app-icon/icon.png',
+            backgroundColor: '#05080F'
           },
           ios: {
             splash: {
-              image: './src/assets/images/ios-splash-icon.png',
-              backgroundColor: '#ffffff',
+              image: './src/assets/app-icon/icon.png',
+              backgroundColor: '#05080F',
               resizeMode: 'contain',
               dark: {
-                image: './src/assets/images/ios-splash-icon.png',
-                backgroundColor: '#000000'
+                image: './src/assets/app-icon/icon.png',
+                backgroundColor: '#05080F'
               }
             }
           },
           android: {
             splash: {
-              image: './src/assets/images/ios-splash-icon.png',
-              backgroundColor: '#ffffff',
+              image: './src/assets/app-icon/icon.png',
+              backgroundColor: '#05080F',
               resizeMode: 'contain',
               dark: {
-                image: './src/assets/images/ios-splash-icon.png',
-                backgroundColor: '#000000'
+                image: './src/assets/app-icon/icon.png',
+                backgroundColor: '#05080F'
               }
             }
           }
@@ -101,6 +100,7 @@ export default {
       ],
       'expo-localization',
       'expo-asset',
+      'expo-video',
       [
         'expo-font',
         {
@@ -118,38 +118,37 @@ export default {
       [
         'expo-image-picker',
         {
-          photosPermission: 'The app accesses your photos to let you share them with your friends.'
+          photosPermission: 'BeZ AI Assistant accesses your photos to attach images to chats.'
         }
       ],
       [
         'expo-camera',
         {
-          cameraPermission: 'Allow Cherry Studio App to access your camera',
-          // microphonePermission: 'Allow Cherry Studio App to access your microphone',
+          cameraPermission: 'Allow BeZ AI Assistant to access your camera',
           recordAudioAndroid: true
         }
       ],
       [
         'expo-media-library',
         {
-          photosPermission: 'Allow Cherry Studio App to save images to your photo library.',
-          savePhotosPermission: 'Allow Cherry Studio App to save images to your photo library.',
+          photosPermission: 'Allow BeZ AI Assistant to save images to your photo library.',
+          savePhotosPermission: 'Allow BeZ AI Assistant to save images to your photo library.',
           isAccessMediaLocationEnabled: true
         }
       ],
       [
         'expo-calendar',
         {
-          calendarPermission: 'Allow Cherry Studio App to access your calendar.',
-          remindersPermission: 'Allow Cherry Studio App to access your reminders.'
+          calendarPermission: 'Allow BeZ AI Assistant to access your calendar.',
+          remindersPermission: 'Allow BeZ AI Assistant to access your reminders.'
         }
       ],
       ['react-native-compressor'],
       [
         'expo-speech-recognition',
         {
-          microphonePermission: 'Allow Cherry Studio App to use your microphone for voice input.',
-          speechRecognitionPermission: 'Allow Cherry Studio App to use speech recognition.'
+          microphonePermission: 'Allow BeZ AI Assistant to use your microphone for voice input.',
+          speechRecognitionPermission: 'Allow BeZ AI Assistant to use speech recognition.'
         }
       ],
       [
