@@ -1,0 +1,86 @@
+name: Android Direct APK Build (No EAS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Тип сборки APK'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    tags:
+      - 'bez-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Сборка Android APK (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Клонирование репозитория
+        uses: actions/checkout@v4
+
+      - name: Установка Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Установка pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - name: Установка зависимостей проекта
+        run: pnpm install --frozen-lockfile
+
+      - name: Настройка JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Настройка Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Кэш Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Генерация нативного проекта Android (expo prebuild)
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Настройка памяти Gradle для раннера
+        run: |
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+          chmod +x android/gradlew
+
+      - name: Сборка APK (arm64-v8a)
+        id: gradle_build
+        working-directory: android
+        run: |
+          BUILD_TYPE="${{ github.event.inputs.build_type || 'release' }}"
+          if [ "$BUILD_TYPE" = "debug" ]; then
+            ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+            echo "apk_path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          else
+            ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+            echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          fi
+          echo "build_type=$BUILD_TYPE" >> "$GITHUB_OUTPUT"
+
+      - name: Переименование и загрузка APK в Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeZ-AI-Assistant-arm64-v8a-${{ steps.gradle_build.outputs.build_type }}
+          path: ${{ steps.gradle_build.outputs.apk_path }}
+          if-no-files-found: error
+          retention-days: 30
