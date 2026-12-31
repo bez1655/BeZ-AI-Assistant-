@@ -1,16 +1,29 @@
-import { useColorScheme } from 'react-native'
-
+import { resolveDesignTheme, resolveIconPack } from '@/theme/themes'
 import { ThemeMode } from '@/types'
 
 import { usePreference } from './usePreference'
 
 export function useTheme() {
-  const systemColorScheme = useColorScheme()
+  const [designThemeId] = usePreference('ui.design_theme')
+  const [iconPackId] = usePreference('ui.icon_pack')
   const [themeSetting] = usePreference('ui.theme_mode')
 
-  const settedTheme = themeSetting === ThemeMode.system ? systemColorScheme : themeSetting
-  const activeTheme = settedTheme === ThemeMode.dark ? 'dark' : 'light'
-  const isDark = activeTheme === 'dark'
+  const bezTheme = resolveDesignTheme(designThemeId)
+  const iconPack = resolveIconPack(iconPackId)
 
-  return { themeSetting, settedTheme, activeTheme, isDark }
+  // Полярность синхронизирована с выбранной дизайнерской темой
+  const isDark = bezTheme.isDark
+  const activeTheme = bezTheme.polarity
+  const settedTheme = isDark ? ThemeMode.dark : ThemeMode.light
+
+  return {
+    themeSetting,
+    settedTheme,
+    activeTheme,
+    isDark,
+    designThemeId: bezTheme.id,
+    bezTheme,
+    iconPackId: iconPack.id,
+    iconPack
+  }
 }

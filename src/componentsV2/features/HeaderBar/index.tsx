@@ -5,6 +5,8 @@ import { Pressable } from 'react-native'
 import Text from '@/componentsV2/base/Text'
 import XStack from '@/componentsV2/layout/XStack'
 
+import { useTheme } from '@/hooks/useTheme'
+
 import { ArrowLeft } from '../../icons/LucideIcon'
 
 export interface HeaderBarButton {
@@ -31,6 +33,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 }) => {
   const buttonsToRender = rightButtons || (rightButton ? [rightButton] : [])
   const navigation = useNavigation<any>()
+  const { bezTheme } = useTheme()
 
   const handleBack = () => {
     if (onBackPress) return onBackPress()
@@ -38,8 +41,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   }
 
   return (
-    <XStack className="relative h-11 items-center justify-between px-4">
-      {/* Left area */}
+    <XStack className="relative h-12 items-center justify-between px-4">
+      {/* Левая кнопка */}
       <XStack className="min-w-[40px] items-center">
         {leftButton ? (
           <Pressable
@@ -50,14 +53,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           </Pressable>
         ) : showBackButton ? (
           <Pressable hitSlop={10} onPress={handleBack} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-            <ArrowLeft size={24} />
+            <ArrowLeft size={24} color={bezTheme.text} />
           </Pressable>
         ) : (
           <XStack className="w-[40px]" />
         )}
       </XStack>
 
-      {/* Right area */}
+      {/* Правая группа кнопок */}
       <XStack className="min-w-[40px] items-center justify-end">
         {buttonsToRender.length > 0 ? (
           <XStack className="gap-3">
@@ -76,9 +79,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         )}
       </XStack>
 
-      {/* Title - centered absolutely */}
-      <XStack className="absolute inset-y-0 left-4 right-4 items-center justify-center" pointerEvents="none">
-        <Text className="text-center text-[18px] font-bold">{title}</Text>
+      {/* Заголовок по центру */}
+      <XStack className="absolute inset-y-0 left-12 right-12 items-center justify-center" pointerEvents="none">
+        <Text className="text-center text-[18px] font-bold" numberOfLines={1} style={{ color: bezTheme.text }}>
+          {title}
+        </Text>
       </XStack>
     </XStack>
   )

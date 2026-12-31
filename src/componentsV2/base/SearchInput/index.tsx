@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Search } from '@/componentsV2/icons'
+import { useTheme } from '@/hooks/useTheme'
 
 import TextField from '../TextField'
 
@@ -11,14 +12,23 @@ interface SearchInputProps {
 }
 
 export const SearchInput = ({ placeholder, onChangeText, value }: SearchInputProps) => {
+  const { bezTheme } = useTheme()
+
   return (
-    <TextField className="bg-secondary rounded-xl">
+    <TextField
+      style={{
+        backgroundColor: bezTheme.inputBg,
+        borderColor: bezTheme.inputBorder,
+        borderWidth: 1,
+        borderRadius: bezTheme.pillRadius
+      }}>
       <TextField.Input
         placeholder={placeholder}
+        placeholderTextColor={bezTheme.textMuted}
         onChangeText={onChangeText}
         value={value}
-        className="h-10 w-full"
-        selectionColor="#2563eb"
+        className="h-11 w-full"
+        selectionColor={bezTheme.primary}
         animation={{
           backgroundColor: {
             value: {
@@ -36,10 +46,11 @@ export const SearchInput = ({ placeholder, onChangeText, value }: SearchInputPro
           }
         }}
         style={{
-          fontSize: 18
+          fontSize: 16,
+          color: bezTheme.text
         }}>
         <TextField.InputStartContent>
-          <Search size={20} className="text-foreground-secondary" />
+          <Search size={18} color={bezTheme.textSecondary} />
         </TextField.InputStartContent>
       </TextField.Input>
     </TextField>

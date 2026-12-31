@@ -92,18 +92,33 @@ function DatabaseInitializer({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-// 主题和导航组件
+// Тема и корневая навигация
 function ThemedApp() {
-  const { isDark } = useTheme()
+  const { isDark, bezTheme } = useTheme()
 
   useEffect(() => {
     Uniwind.setTheme(isDark ? 'dark' : 'light')
   }, [isDark])
 
+  const baseNavTheme = isDark ? DarkTheme : DefaultTheme
+  const navigationTheme = {
+    ...baseNavTheme,
+    dark: isDark,
+    colors: {
+      ...baseNavTheme.colors,
+      primary: bezTheme.primary,
+      background: bezTheme.background,
+      card: bezTheme.surfaceElevated,
+      text: bezTheme.text,
+      border: bezTheme.border,
+      notification: bezTheme.secondary
+    }
+  }
+
   return (
     <HeroUINativeProvider>
       <KeyboardProvider>
-        <NavigationContainer theme={isDark ? DarkTheme : DefaultTheme}>
+        <NavigationContainer theme={navigationTheme}>
           <SystemBars style={isDark ? 'light' : 'dark'} />
           <DialogProvider>
             <ToastProvider>
