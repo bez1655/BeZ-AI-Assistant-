@@ -39,6 +39,38 @@ jest.mock('@/services/TopicService', () => ({
   }
 }))
 
+jest.mock('@database', () => ({
+  messageDatabase: {
+    getAllMessages: jest.fn().mockResolvedValue([])
+  }
+}))
+
+jest.mock('@/services/PreferenceService', () => ({
+  preferenceService: {
+    get: jest.fn().mockResolvedValue(false)
+  }
+}))
+
+jest.mock('@/services/ProviderService', () => ({
+  providerService: {
+    getAllProviders: jest.fn().mockResolvedValue([])
+  }
+}))
+
+jest.mock('@/services/AutoModelRouterService', () => ({
+  selectModelAutomatically: jest.fn()
+}))
+
+jest.mock('@/services/BudgetService', () => ({
+  calculateBudgetSummary: jest.fn(() => ({
+    dailyLimitUsd: 1,
+    spentTodayUsd: 0,
+    remainingUsd: 1,
+    usageRatio: 0,
+    status: 'ok'
+  }))
+}))
+
 jest.mock('react-native', () => ({
   Keyboard: {
     dismiss: jest.fn()

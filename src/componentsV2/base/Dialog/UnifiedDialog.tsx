@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform } from 'react-native'
 
 import XStack from '@/componentsV2/layout/XStack'
+import { useTheme } from '@/hooks/useTheme'
 
 import { DIALOG_COLORS, type DialogState } from './types'
 
@@ -28,9 +29,14 @@ export function UnifiedDialog({
   onCancelPress
 }: UnifiedDialogProps) {
   const { t } = useTranslation()
+  const { bezTheme } = useTheme()
   const colors = DIALOG_COLORS[type]
   const dialogContent =
-    typeof content === 'string' ? <Dialog.Description className="text-zinc-300">{content}</Dialog.Description> : content
+    typeof content === 'string' ? (
+      <Dialog.Description style={{ color: bezTheme.textSecondary }}>{content}</Dialog.Description>
+    ) : (
+      content
+    )
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -42,13 +48,21 @@ export function UnifiedDialog({
             experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : 'none'}
           />
         </Dialog.Overlay>
-        <Dialog.Content>
-          <Dialog.Title className="text-xl">{title}</Dialog.Title>
+        <Dialog.Content
+          style={{
+            backgroundColor: bezTheme.surfaceElevated,
+            borderColor: bezTheme.border,
+            borderWidth: 1,
+            borderRadius: bezTheme.cardRadius
+          }}>
+          <Dialog.Title className="text-xl" style={{ color: bezTheme.text }}>
+            {title}
+          </Dialog.Title>
           {dialogContent}
           <XStack className="mt-4 justify-end gap-2">
             {showCancel && (
               <Button variant="ghost" className="h-8 rounded-xl" onPress={onCancelPress} isDisabled={isLoading}>
-                <Button.Label className="text-zinc-400">{cancelText ?? t('common.cancel')}</Button.Label>
+                <Button.Label style={{ color: bezTheme.textSecondary }}>{cancelText ?? t('common.cancel')}</Button.Label>
               </Button>
             )}
             <Button

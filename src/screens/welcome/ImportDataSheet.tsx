@@ -43,7 +43,7 @@ export const ImportDataSheet: React.FC = () => {
   const { t } = useTranslation()
   const navigation = useNavigation<RootNavigationProps>()
   const bottom = useBottom()
-  const { isDark } = useTheme()
+  const { bezTheme } = useTheme()
   const [isVisible, setIsVisible] = useState(false)
   const { isModalOpen, restoreSteps, overallStatus, startRestore, closeModal } = useRestore({
     stepConfigs: DEFAULT_RESTORE_STEPS,
@@ -116,7 +116,7 @@ export const ImportDataSheet: React.FC = () => {
         grabber={Platform.OS === 'ios' ? true : false}
         dismissible
         dimmed
-        backgroundColor={isIOS26 ? undefined : isDark ? '#19191c' : '#ffffff'}
+        backgroundColor={isIOS26 ? undefined : bezTheme.surfaceElevated}
         onDidDismiss={() => setIsVisible(false)}
         onDidPresent={() => setIsVisible(true)}>
         <View className="gap-5 overflow-hidden p-4 pt-5" style={{ paddingBottom: bottom }}>

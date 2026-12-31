@@ -6,6 +6,7 @@ import type { Assistant } from '@/types/assistant'
 import type { GroupedMessage, MessageBlock } from '@/types/message'
 import { AssistantMessageStatus } from '@/types/message'
 
+import { AutoRouterCard } from './AutoRouterCard'
 import MessageItem from './Message'
 import MessageFooter from './MessageFooter'
 import MessageHeader from './MessageHeader'
@@ -33,15 +34,16 @@ const MessageGroup: FC<MessageGroupProps> = ({ assistant, item, messageBlocks })
 
   const renderAssistantMessages = () => {
     if (messagesInGroup.length === 1) {
+      const firstMessage = messagesInGroup[0]
       return (
         <View className="gap-2">
           <View className="px-4">
-            <MessageHeader message={messagesInGroup[0]} />
+            <MessageHeader message={firstMessage} />
           </View>
-          <MessageItem message={messagesInGroup[0]} messageBlocks={messageBlocks} />
-          {/* 输出过程中不显示footer */}
-          {messagesInGroup[0].status !== AssistantMessageStatus.PROCESSING && (
-            <MessageFooter assistant={assistant} message={messagesInGroup[0]} />
+          {firstMessage.routingMeta && <AutoRouterCard routingMeta={firstMessage.routingMeta} />}
+          <MessageItem message={firstMessage} messageBlocks={messageBlocks} />
+          {firstMessage.status !== AssistantMessageStatus.PROCESSING && (
+            <MessageFooter assistant={assistant} message={firstMessage} />
           )}
         </View>
       )

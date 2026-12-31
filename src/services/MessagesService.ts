@@ -8,7 +8,7 @@ import type { Assistant, Model, Topic, Usage } from '@/types/assistant'
 import { ChunkType } from '@/types/chunk'
 import type { FileMetadata } from '@/types/file'
 import { FileTypes } from '@/types/file'
-import type { MainTextMessageBlock, Message, MessageBlock } from '@/types/message'
+import type { MainTextMessageBlock, Message, MessageBlock, RoutingMeta } from '@/types/message'
 import { AssistantMessageStatus, MessageBlockStatus, MessageBlockType } from '@/types/message'
 import { uuid } from '@/utils'
 import { addAbortController } from '@/utils/abortController'
@@ -126,7 +126,8 @@ export async function sendMessage(
   userMessage: Message,
   userMessageBlocks: MessageBlock[],
   assistant: Assistant,
-  topicId: Topic['id']
+  topicId: Topic['id'],
+  routingMeta?: RoutingMeta
 ) {
   try {
     if (userMessage.blocks.length === 0) {
@@ -134,7 +135,6 @@ export async function sendMessage(
       return
     }
 
-    // add message to database
     await saveMessageAndBlocksToDB(userMessage, userMessageBlocks)
 
     const mentionedModels = userMessage.mentions
@@ -144,7 +144,8 @@ export async function sendMessage(
     } else {
       const assistantMessage = createAssistantMessage(assistant.id, topicId, {
         askId: userMessage.id,
-        model: assistant.model
+        model: assistant.model,
+        routingMeta
       })
       await saveMessageAndBlocksToDB(assistantMessage, [])
       await fetchAndProcessAssistantResponseImpl(topicId, assistant, assistantMessage)

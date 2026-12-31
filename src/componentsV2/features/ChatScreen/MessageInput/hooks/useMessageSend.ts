@@ -1,3 +1,4 @@
+import { messageDatabase } from '@database'
 import { isEmpty } from 'lodash'
 import { useTranslation } from 'react-i18next'
 import { Keyboard } from 'react-native'
@@ -5,12 +6,17 @@ import { Keyboard } from 'react-native'
 import { presentDialog } from '@/componentsV2/base/Dialog'
 import { useMessageEdit } from '@/hooks/useMessageEdit'
 import { useMessageOperations } from '@/hooks/useMessageOperation'
+import { selectModelAutomatically } from '@/services/AutoModelRouterService'
+import { calculateBudgetSummary } from '@/services/BudgetService'
 import { loggerService } from '@/services/LoggerService'
 import { editUserMessageAndRegenerate, getUserMessage, sendMessage as _sendMessage } from '@/services/MessagesService'
+import { preferenceService } from '@/services/PreferenceService'
+import { providerService } from '@/services/ProviderService'
 import { topicService } from '@/services/TopicService'
 import type { Assistant, Model, Topic } from '@/types/assistant'
 import type { FileMetadata } from '@/types/file'
-import type { MessageInputBaseParams } from '@/types/message'
+import { FileTypes } from '@/types/file'
+import type { MessageInputBaseParams, RoutingMeta } from '@/types/message'
 
 const logger = loggerService.withContext('useMessageSend')
 
@@ -34,8 +40,7 @@ export interface UseMessageSendReturn {
 }
 
 /**
- * Hook for managing message send and edit operations
- * Extracted from useMessageInputLogic lines 100-168
+ * Хук отправки и редактирования сообщений с поддержкой локального Auto-Router BeZ AI Assistant
  */
 export function useMessageSend(options: UseMessageSendOptions): UseMessageSendReturn {
   const { topic, assistant, text, files, mentions, clearInputs, restoreInputs, onEditStart, onEditCancel } = options
@@ -64,17 +69,14 @@ export function useMessageSend(options: UseMessageSendOptions): UseMessageSendRe
     const currentEditingMessage = editingMessage
     const hasFiles = currentFiles.length > 0
 
-    logger.info('sendMessage state', { textLength: textToSend.length, hasText, hasFiles })
-
     if (!hasText && !hasFiles) {
-      logger.info('sendMessage early return: no text or files')
       return
     }
 
     clearInputs()
     Keyboard.dismiss()
 
-    // Handle editing mode
+    // Режим редактирования существующего сообщения
     if (currentEditingMessage) {
       clearEditingState()
       await topicService.updateTopic(topic.id, { isLoading: true })
@@ -99,11 +101,49 @@ export function useMessageSend(options: UseMessageSendOptions): UseMessageSendRe
       return
     }
 
-    // Normal send message flow
+    // Обычная отправка с локальным Auto-Router (если включён и не заданы явные @mentions)
     await topicService.updateTopic(topic.id, { isLoading: true })
 
     try {
-      const baseUserMessage: MessageInputBaseParams = { assistant, topic }
+      let effectiveAssistant = assistant
+      let routingMeta: RoutingMeta | undefined
+
+      if (currentMentions.length === 0) {
+        const [autoEnabled, preferFree, allowPaid, dailyLimit] = await Promise.all([
+          preferenceService.get('router.auto_enabled'),
+          preferenceService.get('router.prefer_free'),
+          preferenceService.get('router.allow_paid'),
+          preferenceService.get('budget.daily_limit_usd')
+        ])
+
+        if (autoEnabled) {
+          const [providers, allMessages] = await Promise.all([
+            providerService.getAllProviders(),
+            messageDatabase.getAllMessages()
+          ])
+          const budget = calculateBudgetSummary(allMessages, dailyLimit)
+          const hasImages = currentFiles.some(file => file.type === FileTypes.IMAGE)
+          const routeResult = selectModelAutomatically({
+            prompt: currentText,
+            hasImages,
+            hasFiles,
+            providers,
+            fallbackModel: assistant.model,
+            preferFree,
+            allowPaid,
+            isBudgetExceeded: budget.status === 'exceeded'
+          })
+
+          routingMeta = routeResult.routingMeta
+          if (routeResult.model) {
+            effectiveAssistant = { ...assistant, model: routeResult.model }
+          }
+
+          await topicService.updateTopic(topic.id, { category: routeResult.routingMeta.taskLabel })
+        }
+      }
+
+      const baseUserMessage: MessageInputBaseParams = { assistant: effectiveAssistant, topic }
 
       if (hasText) {
         baseUserMessage.content = currentText
@@ -119,7 +159,11 @@ export function useMessageSend(options: UseMessageSendOptions): UseMessageSendRe
         message.mentions = currentMentions
       }
 
-      await _sendMessage(message, blocks, assistant, topic.id)
+      if (routingMeta) {
+        await _sendMessage(message, blocks, effectiveAssistant, topic.id, routingMeta)
+      } else {
+        await _sendMessage(message, blocks, effectiveAssistant, topic.id)
+      }
     } catch (error) {
       logger.error('Error sending message:', error)
       await topicService.updateTopic(topic.id, { isLoading: false })

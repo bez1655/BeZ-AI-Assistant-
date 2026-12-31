@@ -3,6 +3,7 @@ import React, { useCallback } from 'react'
 
 import { IconButton } from '@/componentsV2/base/IconButton'
 import { Clock } from '@/componentsV2/icons/LucideIcon'
+import { useTheme } from '@/hooks/useTheme'
 import type { Assistant } from '@/types/assistant'
 import type { HomeNavigationProps } from '@/types/naviagate'
 
@@ -12,6 +13,7 @@ interface HistoryTopicButtonProps {
 
 export const HistoryTopicButton: React.FC<HistoryTopicButtonProps> = ({ assistant }) => {
   const navigation = useNavigation<HomeNavigationProps>()
+  const { bezTheme } = useTheme()
 
   const handlePress = useCallback(() => {
     navigation.navigate('TopicScreen', {
@@ -19,5 +21,5 @@ export const HistoryTopicButton: React.FC<HistoryTopicButtonProps> = ({ assistan
     })
   }, [assistant.id, navigation])
 
-  return <IconButton icon={<Clock size={24} />} onPress={handlePress} />
+  return <IconButton icon={<Clock size={24} color={bezTheme.text} />} onPress={handlePress} />
 }

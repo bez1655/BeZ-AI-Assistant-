@@ -24,8 +24,12 @@ export type AssistantDetailScreenParams = {
 // App Drawer Navigator
 export type AppDrawerParamList = {
   Home:
+    | { screen: 'ChatsHubScreen' }
     | { screen: 'ChatScreen'; params: { topicId: string } }
     | { screen: 'TopicScreen'; params?: { assistantId?: string } }
+    | { screen: 'FoldersScreen' }
+    | { screen: 'ModelSelectorScreen' }
+    | { screen: 'StatsScreen' }
     | { screen: 'AssistantDetailScreen'; params: AssistantDetailScreenParams }
     | { screen: 'SettingsScreen' }
     | { screen: 'GeneralSettings'; params?: any }

@@ -59,7 +59,7 @@ const SelectionSheet: React.FC<SelectionSheetProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false)
   const bottom = useBottom()
-  const { isDark } = useTheme()
+  const { bezTheme } = useTheme()
 
   useEffect(() => {
     if (!isVisible) return
@@ -151,7 +151,7 @@ const SelectionSheet: React.FC<SelectionSheetProps> = ({
       dismissible
       dimmed
       scrollable
-      backgroundColor={isIOS26 ? undefined : isDark ? '#19191c' : '#ffffff'}
+      backgroundColor={isIOS26 ? undefined : bezTheme.surfaceElevated}
       onDidDismiss={() => setIsVisible(false)}
       onDidPresent={() => setIsVisible(true)}
       style={{ paddingBottom: bottom + 10 }}>

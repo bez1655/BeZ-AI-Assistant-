@@ -20,6 +20,7 @@ import { Uniwind } from 'uniwind'
 
 import { DialogManager } from '@/componentsV2'
 import SheetManager from '@/componentsV2/features/Sheet/SheetManager'
+import { SplashVideoOverlay } from '@/componentsV2/features/SplashVideoOverlay'
 import { UpdatePrompt } from '@/componentsV2/features/UpdatePrompt'
 import { useTheme } from '@/hooks/useTheme'
 import { loggerService } from '@/services/LoggerService'
@@ -95,6 +96,7 @@ function DatabaseInitializer({ children }: { children: React.ReactNode }) {
 // Тема и корневая навигация
 function ThemedApp() {
   const { isDark, bezTheme } = useTheme()
+  const [showSplashVideo, setShowSplashVideo] = React.useState(true)
 
   useEffect(() => {
     Uniwind.setTheme(isDark ? 'dark' : 'light')
@@ -126,6 +128,7 @@ function ThemedApp() {
               <SheetManager />
               <DialogManager />
               <UpdatePrompt />
+              {showSplashVideo && <SplashVideoOverlay onFinish={() => setShowSplashVideo(false)} />}
             </ToastProvider>
           </DialogProvider>
         </NavigationContainer>
@@ -134,7 +137,7 @@ function ThemedApp() {
   )
 }
 
-// Redux 状态管理组件
+// Redux-обёртка
 function AppWithRedux() {
   return (
     <Provider store={store}>
@@ -147,7 +150,7 @@ function AppWithRedux() {
   )
 }
 
-// 根组件 - 只负责最基础的 Provider 设置
+// Корневой компонент приложения BeZ AI Assistant
 export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

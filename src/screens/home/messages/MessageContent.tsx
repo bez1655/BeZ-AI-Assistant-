@@ -2,6 +2,7 @@ import React from 'react'
 import { View } from 'react-native'
 
 import { YStack } from '@/componentsV2'
+import { useTheme } from '@/hooks/useTheme'
 import type { Message, MessageBlock } from '@/types/message'
 import { MessageBlockType } from '@/types/message'
 
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const MessageContent: React.FC<Props> = ({ message, blocks = [] }) => {
+  const { bezTheme } = useTheme()
   const isUser = message.role === 'user'
 
   const mediaBlocks = blocks.filter(
@@ -24,13 +26,22 @@ const MessageContent: React.FC<Props> = ({ message, blocks = [] }) => {
 
   if (isUser)
     return (
-      // item-end 会导致android端消息框重叠
       <View className="w-full max-w-full flex-1 rounded-2xl px-3.5">
         {mediaBlocks.length > 0 && <MessageBlockRenderer blocks={mediaBlocks} message={message} />}
         {mediaBlocks.length > 0 && <View className="h-2" />}
         <View className="flex-row justify-end">
           {contentBlocks.length > 0 && (
-            <YStack className="secondary-container rounded-l-xl rounded-br-sm rounded-tr-xl border px-5 pb-1">
+            <YStack
+              className="max-w-[88%] px-4 py-1"
+              style={{
+                backgroundColor: bezTheme.userBubbleBg,
+                borderColor: bezTheme.userBubbleBorder,
+                borderWidth: 1,
+                borderTopLeftRadius: bezTheme.cardRadius,
+                borderTopRightRadius: bezTheme.cardRadius,
+                borderBottomLeftRadius: bezTheme.cardRadius,
+                borderBottomRightRadius: 4
+              }}>
               <MessageBlockRenderer blocks={contentBlocks} message={message} />
             </YStack>
           )}
@@ -44,7 +55,13 @@ const MessageContent: React.FC<Props> = ({ message, blocks = [] }) => {
         {mediaBlocks.length > 0 && <MessageBlockRenderer blocks={mediaBlocks} message={message} />}
         {contentBlocks.length > 0 && (
           <YStack
-            className={`w-full  max-w-full rounded-2xl bg-transparent px-0 ${mediaBlocks.length > 0 ? 'mt-2' : ''}`}>
+            className={`w-full max-w-full px-3.5 py-2 ${mediaBlocks.length > 0 ? 'mt-2' : ''}`}
+            style={{
+              backgroundColor: bezTheme.assistantCardBg,
+              borderColor: bezTheme.assistantCardBorder,
+              borderWidth: 1,
+              borderRadius: bezTheme.cardRadius
+            }}>
             <MessageBlockRenderer blocks={contentBlocks} message={message} />
           </YStack>
         )}

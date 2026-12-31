@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import FastSquircleView from 'react-native-fast-squircle'
 
 import {
+  BeZCard,
   Container,
-  Group,
   HeaderBar,
   Image,
   PressableRow,
@@ -15,15 +15,19 @@ import {
   XStack,
   YStack
 } from '@/componentsV2'
-import { ArrowUpRight, Copyright, Github, Globe, Mail, Rss } from '@/componentsV2/icons/LucideIcon'
+import { ArrowUpRight, Copyright, Github, Globe, Rss } from '@/componentsV2/icons/LucideIcon'
+import { useTheme } from '@/hooks/useTheme'
 import { loggerService } from '@/services/LoggerService'
 
 import packageJson from '../../../../package.json'
 const logger = loggerService.withContext('AboutScreen')
 
+const REPO_URL = 'https://github.com/bez1655/BeZ-AI-Assistant-'
+
 export default function AboutScreen() {
   const { t } = useTranslation()
-  const appVersion = packageJson.version ?? 'latest'
+  const { bezTheme } = useTheme()
+  const appVersion = packageJson.version ?? '0.2.0'
 
   const openLink = async (url: string) => {
     try {
@@ -38,76 +42,78 @@ export default function AboutScreen() {
       <HeaderBar
         title={t('settings.about.header')}
         rightButton={{
-          icon: <Github size={24} />,
-          onPress: async () => await openLink('https://github.com/CherryHQ/cherry-studio-app')
+          icon: <Github size={24} color={bezTheme.text} />,
+          onPress: async () => await openLink(REPO_URL)
         }}
       />
       <Container>
-        <YStack className="flex-1 gap-6">
-          {/* Logo and Description */}
-          <Group>
-            <Row className="gap-4">
+        <YStack className="flex-1 gap-5">
+          {/* Логотип и описание BeZ AI Assistant */}
+          <BeZCard accent="primary">
+            <Row className="gap-4 p-4">
               <FastSquircleView
                 style={{
                   width: 72,
                   height: 72,
                   borderRadius: 18,
-                  overflow: 'hidden'
+                  overflow: 'hidden',
+                  borderWidth: 1.5,
+                  borderColor: bezTheme.primary
                 }}
                 cornerSmoothing={0.6}>
-                <Image className="h-full w-full" source={require('@/assets/images/favicon.png')} />
+                <Image className="h-full w-full" source={require('@/assets/app-icon/icon.png')} />
               </FastSquircleView>
-              <YStack className="flex-1 gap-[5px] py-1">
-                <Text className="text-[22px] font-bold">{t('common.cherry_studio')}</Text>
-                <Text className="text-foreground-secondary text-sm" numberOfLines={0}>
-                  {t('common.cherry_studio_description')}
+              <YStack className="flex-1 gap-1 py-1">
+                <Text className="text-[20px] font-extrabold" style={{ color: bezTheme.text }}>
+                  {t('bez.app.name')}
                 </Text>
-                <Text className="primary-badge self-start rounded-[25.37px] border px-2 py-0.5 text-sm">
+                <Text className="text-xs leading-4" style={{ color: bezTheme.textSecondary }} numberOfLines={0}>
+                  {t('bez.app.tagline')}
+                </Text>
+                <Text
+                  className="self-start rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  style={{
+                    color: bezTheme.primary,
+                    borderColor: bezTheme.primary,
+                    borderWidth: 1,
+                    backgroundColor: `${bezTheme.primary}18`
+                  }}>
                   v{appVersion}
                 </Text>
               </YStack>
             </Row>
-          </Group>
+          </BeZCard>
 
-          <Group>
-            <PressableRow
-              onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio-app/releases/')}>
+          <BeZCard className="overflow-hidden">
+            <PressableRow onPress={async () => await openLink(`${REPO_URL}/releases`)}>
               <XStack className="items-center gap-2.5">
-                <Rss size={20} />
-                <Text>{t('settings.about.releases.title')}</Text>
+                <Rss size={20} color={bezTheme.primary} />
+                <Text style={{ color: bezTheme.text }}>{t('settings.about.releases.title')}</Text>
               </XStack>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={16} color={bezTheme.textSecondary} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://www.cherry-ai.com/')}>
+            <PressableRow onPress={async () => await openLink(REPO_URL)}>
               <XStack className="items-center gap-3">
-                <Globe size={20} />
-                <Text>{t('settings.about.website.title')}</Text>
+                <Github size={20} color={bezTheme.primary} />
+                <Text style={{ color: bezTheme.text }}>{t('settings.about.feedback.title')}</Text>
               </XStack>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={16} color={bezTheme.textSecondary} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio-app/issues/')}>
+            <PressableRow onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio-app')}>
               <XStack className="items-center gap-3">
-                <Github size={20} />
-                <Text>{t('settings.about.feedback.title')}</Text>
+                <Globe size={20} color={bezTheme.secondary} />
+                <Text style={{ color: bezTheme.text }}>Cherry Studio App (Upstream)</Text>
               </XStack>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={16} color={bezTheme.textSecondary} />
             </PressableRow>
-            <PressableRow
-              onPress={async () => await openLink('https://github.com/CherryHQ/cherry-studio/blob/main/LICENSE/')}>
+            <PressableRow onPress={async () => await openLink(`${REPO_URL}/blob/main/LICENSE`)}>
               <XStack className="items-center gap-3">
-                <Copyright size={20} />
-                <Text>{t('settings.about.license.title')}</Text>
+                <Copyright size={20} color={bezTheme.textSecondary} />
+                <Text style={{ color: bezTheme.text }}>{t('settings.about.license.title')}</Text>
               </XStack>
-              <ArrowUpRight size={16} />
+              <ArrowUpRight size={16} color={bezTheme.textSecondary} />
             </PressableRow>
-            <PressableRow onPress={async () => await openLink('https://docs.cherry-ai.com/contact-us/questions/')}>
-              <XStack className="items-center gap-3">
-                <Mail size={20} />
-                <Text>{t('settings.about.contact.title')}</Text>
-              </XStack>
-              <ArrowUpRight size={16} />
-            </PressableRow>
-          </Group>
+          </BeZCard>
         </YStack>
       </Container>
     </SafeAreaContainer>
