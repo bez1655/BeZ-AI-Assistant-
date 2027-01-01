@@ -41,6 +41,9 @@ jobs:
       - name: Установка зависимостей проекта
         run: pnpm install --frozen-lockfile
 
+      - name: Сборка локального пакета @cherrystudio/react-native-streamable-http
+        run: pnpm --filter @cherrystudio/react-native-streamable-http run build
+
       - name: Настройка JDK 17 (Temurin)
         uses: actions/setup-java@v4
         with:
