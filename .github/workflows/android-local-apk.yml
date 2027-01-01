@@ -62,7 +62,7 @@ jobs:
 
       - name: Настройка памяти Gradle для раннера
         run: |
-          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+          printf "\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n" >> android/gradle.properties
           chmod +x android/gradlew
 
       - name: Сборка APK (arm64-v8a)
